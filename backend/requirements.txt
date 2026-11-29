@@ -40,4 +40,4 @@ types-protobuf==7.35.1.20261122
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 uvicorn==0.54.0
-yt-dlp==2026.11.23
+yt-dlp
