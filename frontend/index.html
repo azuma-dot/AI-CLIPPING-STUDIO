@@ -2752,58 +2752,279 @@
   function addLiveQueueCard(label, isAudioOnly) {
     const item = document.createElement("div");
     item.className = "cos-job-item";
-    const metaLeft = isAudioOnly ? ("Master Audio &bull; " + state.audioFmt) : (state.aspect + " &bull; " + state.quality);
     item.innerHTML = `
       <div class="cos-job-top">
-        <span class="cos-job-name">${label}</span>
-        <span class="cos-job-stage${isAudioOnly ? " audio" : ""}">${isAudioOnly ? "Extracting Audio" : "Transcribing"}</span>
+        <span class="cos-job-name"></span>
+        <span class="cos-job-stage">Submitting</span>
       </div>
       <div class="cos-job-bar-track">
-        <div class="cos-job-bar-fill${isAudioOnly ? " audio" : ""}" style="width: 28%;"></div>
+        <div class="cos-job-bar-fill" style="width:5%;"></div>
       </div>
       <div class="cos-job-meta">
-        <span>${metaLeft}</span>
-        <span>28%</span>
+        <span></span><span>5%</span>
       </div>
     `;
-    jobList.insertBefore(item, jobList.firstChild);
-    while (jobList.children.length > 3) {
-      jobList.removeChild(jobList.lastChild);
+    item.querySelector(".cos-job-name").textContent = label;
+    item.querySelector(".cos-job-meta span:first-child").textContent =
+      isAudioOnly ? ("Master Audio • " + state.audioFmt) : (state.aspect + " • " + state.quality);
+
+    if (jobList) {
+      jobList.insertBefore(item, jobList.firstChild);
+      while (jobList.children.length > 5) {
+        jobList.removeChild(jobList.lastChild);
+      }
     }
-
-    const stages = isAudioOnly
-      ? [
-          { pct: 66, stage: "Normalizing -14 LUFS" },
-          { pct: 100, stage: "Audio Ready", done: true }
-        ]
-      : [
-          { pct: 58, stage: "Hook Scoring" },
-          { pct: 86, stage: "Rendering " + state.quality.split(" ")[0] },
-          { pct: 100, stage: "Ready", done: true }
-        ];
-
-    let idx = 0;
-    const timer = setInterval(() => {
-      if (idx >= stages.length) {
-        clearInterval(timer);
-        return;
-      }
-      const s = stages[idx++];
-      const badge = item.querySelector(".cos-job-stage");
-      const fill = item.querySelector(".cos-job-bar-fill");
-      const metaPct = item.querySelector(".cos-job-meta span:last-child");
-      badge.textContent = s.stage;
-      fill.style.width = s.pct + "%";
-      metaPct.textContent = s.done ? (isAudioOnly ? state.audioFmt : "Hook 92/100") : s.pct + "%";
-      if (s.done) {
-        badge.classList.remove("audio");
-        fill.classList.remove("audio");
-        badge.classList.add("done");
-        fill.classList.add("done");
-      }
-    }, 1400);
+    return item;
   }
 
+  function updateLiveQueueCard(item, status, progress, detail) {
+    if (!item) return;
+    const pct = Math.max(0, Math.min(100, Math.round(Number(progress) || 0)));
+    const badge = item.querySelector(".cos-job-stage");
+    const fill = item.querySelector(".cos-job-bar-fill");
+    const meta = item.querySelector(".cos-job-meta span:last-child");
+
+    if (badge) badge.textContent = status;
+    if (fill) fill.style.width = pct + "%";
+    if (meta) meta.textContent = pct + "%";
+
+    let detailEl = item.querySelector(".cos-job-detail");
+    if (!detailEl) {
+      detailEl = document.createElement("div");
+      detailEl.className = "cos-job-detail";
+      detailEl.style.cssText = "font-size:11px;color:#94a3b8;margin-top:7px;overflow-wrap:anywhere;";
+      item.appendChild(detailEl);
+    }
+    detailEl.textContent = detail || status;
+  }
+
+  function formatClipTimestamp(value) {
+    const n = Math.max(0, Math.floor(Number(value) || 0));
+    const h = Math.floor(n / 3600);
+    const m = Math.floor((n % 3600) / 60);
+    const s = n % 60;
+    return [h, m, s].map(v => String(v).padStart(2, "0")).join(":");
+  }
+
+  function renderGeneratedClips(item, clips) {
+    if (!item || !Array.isArray(clips)) return;
+
+    const valid = clips.filter(c => c && c.video_url);
+    if (!valid.length) return;
+
+    let results = item.querySelector(".cos-job-results");
+    if (!results) {
+      results = document.createElement("div");
+      results.className = "cos-job-results";
+      results.style.cssText = "display:grid;gap:12px;margin-top:12px;";
+      item.appendChild(results);
+    }
+
+    if (results.dataset.clipCount === String(valid.length)) return;
+    results.dataset.clipCount = String(valid.length);
+    results.replaceChildren();
+
+    valid.forEach((clip, index) => {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:10px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(15,23,42,.65);";
+
+      const title = document.createElement("strong");
+      title.textContent = clip.title || ("Generated Clip " + (index + 1));
+
+      const duration = Number(clip.duration) ||
+        Math.max(0, Number(clip.end || 0) - Number(clip.start || 0));
+
+      const meta = document.createElement("div");
+      meta.style.cssText = "font-size:11px;color:#94a3b8;margin:5px 0 9px;";
+      meta.textContent =
+        formatClipTimestamp(clip.start) + " – " +
+        formatClipTimestamp(clip.end) + " • " +
+        duration.toFixed(1) + " seconds";
+
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.src = clip.video_url;
+      video.style.cssText = "width:100%;max-height:420px;background:#000;border-radius:8px;";
+
+      const download = document.createElement("a");
+      download.href = clip.video_url;
+      download.download = "clip_" + (clip.clip_index || index + 1) + ".mp4";
+      download.textContent = "Download MP4";
+      download.style.cssText = "display:inline-block;margin-top:9px;padding:8px 13px;border-radius:8px;background:#16a34a;color:white;text-decoration:none;font-weight:700;font-size:12px;";
+
+      card.append(title, meta, video, download);
+      results.appendChild(card);
+    });
+  }
+
+  async function pollProjectForClips(projectId, item) {
+    const deadline = Date.now() + 2 * 60 * 60 * 1000;
+
+    while (Date.now() < deadline) {
+      const response = await fetch(
+        "/api/projects/" + encodeURIComponent(projectId),
+        { credentials: "same-origin", cache: "no-store" }
+      );
+
+      const project = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(project.detail || "Could not retrieve project status.");
+      }
+
+      updateLiveQueueCard(
+        item,
+        project.stage || project.status || "Processing",
+        project.progress || 0,
+        project.detail || project.stage || "Processing video..."
+      );
+
+      if (Array.isArray(project.clips) && project.clips.length) {
+        renderGeneratedClips(item, project.clips);
+      }
+
+      const status = String(project.status || "").toUpperCase();
+      const completed = status === "COMPLETED" ||
+        String(project.stage || "").toLowerCase() === "completed";
+
+      if (completed) {
+        if (!project.clips || !project.clips.some(c => c.video_url)) {
+          throw new Error("Processing finished but no playable MP4 clips were returned.");
+        }
+
+        updateLiveQueueCard(
+          item,
+          "Ready",
+          100,
+          project.clips.length + " actual MP4 clip(s) generated successfully."
+        );
+        return;
+      }
+
+      if (["FAILED", "TERMINATED", "TIMED_OUT", "CANCELED"].includes(status)) {
+        throw new Error(project.error_message || "Video processing failed. Check Render logs.");
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+
+    throw new Error("Processing timed out. Check the project status and Render logs.");
+  }
+
+  async function startProjectWorkflow(url, file, item) {
+    const fd = new FormData();
+
+    fd.append("prompt", "Edit like a professional short-form editor");
+    fd.append("clip_duration", "30");
+    fd.append("aspect_ratio", state.aspect === "16:9" ? "16:9" : "9:16");
+    fd.append("captions_enabled", "true");
+    fd.append("auto_capcut", "false");
+
+    let endpoint;
+
+    if (file) {
+      endpoint = "/api/projects/upload";
+      fd.append("file", file, file.name);
+    } else {
+      if (!/^https?:\/\//i.test(url || "")) {
+        throw new Error("Please enter a valid YouTube video URL.");
+      }
+      endpoint = "/api/projects/from-url";
+      fd.append("url", url);
+    }
+
+    updateLiveQueueCard(item, "Submitting", 5, "Sending video to the real processing pipeline...");
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      body: fd,
+      credentials: "same-origin"
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Could not start video processing.");
+    }
+
+    if (!data.project_id) {
+      throw new Error("Backend did not return a project ID.");
+    }
+
+    updateLiveQueueCard(item, "Queued", 5, "Project " + data.project_id + " created. Waiting for AI processing.");
+
+    await pollProjectForClips(data.project_id, item);
+  }
+
+  function submitClipValue(rawVal, isAudioOnly) {
+    if (!rawVal) {
+      openCenterClipTab();
+      return;
+    }
+
+    if (isAudioOnly) {
+      const item = addLiveQueueCard(rawVal, true);
+      updateLiveQueueCard(item, "Not connected", 0,
+        "Audio-only extraction is separate from the video clipping workflow.");
+      return;
+    }
+
+    syncMainInput(rawVal);
+
+    const baseName = rawVal.replace(/^https?:\/\/(www\.)?/i, "").slice(0, 26) || "New_Studio_Clip";
+    const item = addLiveQueueCard(baseName, false);
+
+    urlInput.value = "";
+    centerInput.value = "";
+    closeCenterClipTab();
+
+    startProjectWorkflow(rawVal, null, item).catch(err => {
+      updateLiveQueueCard(item, "Failed", 0, err.message || String(err));
+    });
+  }
+
+  // Connect the main Generate Viral Clips button to the same real backend workflow.
+  document.addEventListener("click", function (event) {
+    const btn = event.target && event.target.closest
+      ? event.target.closest("#startBtn")
+      : null;
+
+    if (!btn) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (btn.dataset.cosGenerating === "1") return;
+
+    const urlInputEl = document.getElementById("videoUrl");
+    const fileInputEl = document.getElementById("videoFile");
+    const url = urlInputEl ? urlInputEl.value.trim() : "";
+    const file = !url && fileInputEl && fileInputEl.files.length
+      ? fileInputEl.files[0]
+      : null;
+
+    if (!url && !file) {
+      const msg = document.getElementById("statusMsg");
+      if (msg) msg.textContent = "Paste a video URL or select a video file first.";
+      return;
+    }
+
+    const oldText = btn.textContent;
+    btn.dataset.cosGenerating = "1";
+    btn.disabled = true;
+    btn.textContent = "Generating...";
+
+    const item = addLiveQueueCard(file ? file.name : url, false);
+
+    startProjectWorkflow(url, file, item).catch(err => {
+      updateLiveQueueCard(item, "Failed", 0, err.message || String(err));
+    }).finally(() => {
+      btn.dataset.cosGenerating = "0";
+      btn.disabled = false;
+      btn.textContent = oldText || "Generate Viral Clips";
+    });
+  }, true);
   function syncMainInput(rawVal) {
     const mainInput = Array.from(document.querySelectorAll('input[type="url"], input[type="text"]'))
       .find((el) => el !== urlInput && el !== centerInput && /youtube|url|link|video/i.test((el.placeholder || "") + (el.name || "") + (el.id || "")));
