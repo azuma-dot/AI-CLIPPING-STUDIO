@@ -1,0 +1,4759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>AI Clipping OS — Clip. Caption. Dominate.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0A0A0D;
+      --bg-card: #13141A;
+      --bg-input: #0D0E13;
+      --border-subtle: rgba(255, 255, 255, 0.10);
+      --border-lime: rgba(212, 255, 0, 0.34);
+      --neon-lime: #D4FF00;
+      --neon-magenta: #FF2A85;
+      --neon-cyan: #00F0FF;
+      --pill-violet: #261742;
+      --pill-violet-border: #6D28D9;
+      --text-white: #FFFFFF;
+      --text-muted: #9CA3AF;
+      --font-display: 'Anton', Impact, sans-serif;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease: cubic-bezier(0.77, 0, 0.175, 1);
+      --dur: 0.58s;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--text-white);
+      font-family: var(--font-ui);
+    }
+
+    /* Custom Scrollbars for Stage Sections */
+    .page-section::-webkit-scrollbar { width: 6px; }
+    .page-section::-webkit-scrollbar-track { background: #0A0A0D; }
+    .page-section::-webkit-scrollbar-thumb { background: #262936; border-radius: 999px; }
+    .page-section::-webkit-scrollbar-thumb:hover { background: var(--neon-lime); }
+
+    /* 1. Geometric Neon Splash Loader */
+    #pulseSplash {
+      position: fixed;
+      inset: 0;
+      background: #0A0A0D;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #pulseSplash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-top-color: var(--neon-lime);
+      border-right-color: var(--neon-magenta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinRing 0.9s linear infinite;
+      box-shadow: 0 0 28px rgba(212, 255, 0, 0.22);
+    }
+    .splash-badge {
+      background: #181A22;
+      border: 1px solid var(--border-lime);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--neon-lime);
+    }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Sticky Top Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      z-index: 1200;
+      background: rgba(10, 10, 13, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+    }
+    .navbar-inner {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 3-Line Menu Trigger */
+    .menu-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--neon-lime);
+      background: var(--bg-card);
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+    .menu-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 16px rgba(212, 255, 0, 0.28);
+    }
+    .menu-btn span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--neon-lime);
+      border-radius: 2px;
+      transition: transform 0.35s var(--ease), opacity 0.25s ease, background 0.25s ease;
+    }
+    .menu-btn.open { background: var(--neon-lime); }
+    .menu-btn.open span { background: #0A0A0D; }
+    .menu-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { opacity: 0; }
+    .menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 21px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .active-section-pill {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .admin-only-badge {
+      display: none;
+      background: rgba(255, 42, 133, 0.18);
+      color: var(--neon-magenta);
+      border: 1px solid var(--neon-magenta);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .admin-only-badge.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #161821;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #D1D5DB;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    .engine-pill:hover {
+      border-color: var(--neon-cyan);
+    }
+    .engine-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-lime);
+      box-shadow: 0 0 8px rgba(212, 255, 0, 0.7);
+    }
+    .engine-dot.cloud {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+    }
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #161821;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .avatar-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1C1E28;
+      border: 1px solid var(--border-subtle);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    .avatar-btn:hover {
+      border-color: var(--neon-lime);
+    }
+    .nav-cta {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* 2. Continuous Scrolling Neon Ticker Bar under Navbar */
+    .ticker-wrap {
+      position: fixed;
+      top: 62px;
+      left: 0;
+      right: 0;
+      height: 30px;
+      z-index: 1180;
+      overflow: hidden;
+      background: #0D0E13;
+      border-bottom: 1px solid rgba(212, 255, 0, 0.25);
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerScroll 26s linear infinite;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--neon-lime);
+      text-transform: uppercase;
+    }
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Fullscreen Circular-Reveal 3-Line Menu */
+    .nav-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1250;
+      background: rgba(10, 10, 13, 0.96);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 80px 24px 32px;
+      opacity: 0;
+      visibility: hidden;
+      clip-path: circle(0% at 40px 31px);
+      transition: clip-path 0.6s var(--ease), opacity 0.4s ease, visibility 0.6s;
+    }
+    .nav-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      clip-path: circle(150% at 40px 31px);
+    }
+    .nav-overlay-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 4.4vw, 3.1rem);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.52);
+      text-decoration: none;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: color 0.25s ease, transform 0.45s var(--ease), opacity 0.45s ease;
+      transition-delay: calc(var(--i) * 55ms);
+    }
+    .nav-overlay.open .nav-link {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav-link span.num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--neon-magenta);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .nav-link:hover,
+    .nav-link.active-link {
+      color: var(--neon-lime);
+      transform: translateX(10px);
+    }
+    .nav-link.active-link span.num {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+    }
+
+    /* Full-Window Stage & Animated Sections */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .page-section {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 106px 24px 92px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(56px) scale(0.95);
+      transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    }
+    .page-section.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      z-index: 2;
+    }
+    .page-section.exit {
+      opacity: 0;
+      visibility: visible;
+      pointer-events: none;
+      transform: translateY(-56px) scale(0.93);
+      z-index: 1;
+    }
+    .section-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      min-height: calc(100dvh - 198px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .section-inner.top-align {
+      justify-content: flex-start;
+    }
+
+    .c-lime { color: var(--neon-lime); }
+    .c-pink { color: var(--neon-magenta); }
+    .c-cyan { color: var(--neon-cyan); }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 660px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* 01: Home Hero + Restored PULSE Animations */
+    .hero-wrap {
+      position: relative;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      border: 1px dashed rgba(212, 255, 0, 0.14);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: orbitSpin 38s linear infinite;
+    }
+    .hero-orbit::after {
+      content: '';
+      position: absolute;
+      inset: 64px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 42, 133, 0.14);
+    }
+    .hero-aura {
+      position: absolute;
+      inset: -10%;
+      background:
+        radial-gradient(circle at 72% 28%, rgba(212, 255, 0, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 28% 64%, rgba(255, 42, 133, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.08) 0%, transparent 48%);
+      pointer-events: none;
+      animation: auraPulse 6s ease-in-out infinite alternate;
+    }
+    @keyframes orbitSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes auraPulse {
+      0% { opacity: 0.72; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1.04); }
+    }
+
+    .hero-badge {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      background: #13141A;
+      border: 1px solid var(--border-lime);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--neon-lime);
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(212, 255, 0, 0.14);
+    }
+
+    .hero-title {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: clamp(50px, 8.2vw, 102px);
+      line-height: 0.93;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(34px) scale(0.94);
+    }
+    .page-section.active .hero-word.w1 {
+      animation: wordRise 0.65s var(--ease) 0.08s forwards, glowLime 3.2s ease-in-out 0.8s infinite alternate;
+    }
+    .page-section.active .hero-word.w2 {
+      animation: wordRise 0.65s var(--ease) 0.20s forwards, glowPink 3.2s ease-in-out 1.1s infinite alternate;
+    }
+    .page-section.active .hero-word.w3 {
+      animation: wordRise 0.65s var(--ease) 0.32s forwards, glowCyan 3.2s ease-in-out 1.4s infinite alternate;
+    }
+    @keyframes wordRise {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes glowLime {
+      from { text-shadow: 0 0 12px rgba(212, 255, 0, 0.18); }
+      to { text-shadow: 0 0 30px rgba(212, 255, 0, 0.52); }
+    }
+    @keyframes glowPink {
+      from { text-shadow: 0 0 12px rgba(255, 42, 133, 0.18); }
+      to { text-shadow: 0 0 30px rgba(255, 42, 133, 0.52); }
+    }
+    @keyframes glowCyan {
+      from { text-shadow: 0 0 12px rgba(0, 240, 255, 0.18); }
+      to { text-shadow: 0 0 30px rgba(0, 240, 255, 0.52); }
+    }
+
+    .hero-sub {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      margin: 0 auto 24px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #D1D5DB;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .page-section.active .hero-sub {
+      animation: wordRise 0.6s var(--ease) 0.40s forwards;
+    }
+
+    .hero-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .page-section.active .hero-actions {
+      animation: wordRise 0.6s var(--ease) 0.48s forwards;
+    }
+
+    .btn-lime {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 14px 30px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      animation: ctaPulse 2.6s ease-in-out infinite;
+      transition: transform 0.16s ease;
+    }
+    .btn-lime:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(212, 255, 0, 0.25); }
+      50% { box-shadow: 0 0 34px rgba(212, 255, 0, 0.55); }
+    }
+
+    .btn-ghost {
+      background: var(--pill-violet);
+      color: #E9D5FF;
+      border: 1px solid var(--pill-violet-border);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.16s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--neon-lime);
+      transform: translateY(-2px);
+    }
+
+    .kpi-grid-3 {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      text-align: left;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .kpi-card:hover {
+      border-color: var(--border-lime);
+      transform: translateY(-3px);
+    }
+    .page-section.active .kpi-grid-3 .kpi-card:nth-child(1) {
+      animation: wordRise 0.55s var(--ease) 0.52s both;
+    }
+    .page-section.active .kpi-grid-3 .kpi-card:nth-child(2) {
+      animation: wordRise 0.55s var(--ease) 0.60s both;
+    }
+    .page-section.active .kpi-grid-3 .kpi-card:nth-child(3) {
+      animation: wordRise 0.55s var(--ease) 0.68s both;
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+    .kpi-num {
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 02: Split Studio Builder */
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mode-switch-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mode-switch-btn:hover {
+      border-color: var(--pill-violet-border);
+      color: #FFFFFF;
+    }
+    .mode-switch-btn.active {
+      background: rgba(212, 255, 0, 0.08);
+      border: 1.5px solid var(--neon-lime);
+      color: #FFFFFF;
+      box-shadow: 0 0 22px rgba(212, 255, 0, 0.14);
+    }
+    .mode-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .mode-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .mode-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .mode-tag.lime { background: var(--neon-lime); color: #0A0A0D; }
+    .mode-tag.cyan { background: rgba(0, 240, 255, 0.16); color: var(--neon-cyan); border: 1px solid rgba(0, 240, 255, 0.4); }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .builder-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-lime);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dark-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+    }
+    .dark-input:focus {
+      outline: none;
+      border-color: var(--neon-lime);
+    }
+
+    /* Dropzone for Real MP4 Uploads */
+    .dropzone {
+      border: 2px dashed rgba(212, 255, 0, 0.35);
+      border-radius: 12px;
+      background: var(--bg-input);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--neon-lime);
+      background: rgba(212, 255, 0, 0.06);
+    }
+    .file-loaded-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(212, 255, 0, 0.08);
+      border: 1px solid var(--neon-lime);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .file-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .mono-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #1B1D27;
+      color: #E5E7EB;
+      border: 1px solid var(--border-subtle);
+    }
+    .mono-chip.lime {
+      color: var(--neon-lime);
+      border-color: rgba(212, 255, 0, 0.4);
+    }
+    .mono-chip.cyan {
+      color: var(--neon-cyan);
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+    .mono-chip.pink {
+      color: var(--neon-magenta);
+      border-color: rgba(255, 42, 133, 0.4);
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .v-pill {
+      background: var(--pill-violet);
+      color: #E9D5FF;
+      border: 1px solid var(--pill-violet-border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .v-pill.active {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+    }
+    .cap-pill {
+      background: #1A1C26;
+      color: #D1D5DB;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cap-pill.active {
+      background: var(--neon-cyan);
+      color: #0A0A0D;
+      border-color: var(--neon-cyan);
+    }
+    .lime-slider {
+      width: 100%;
+      accent-color: var(--neon-lime);
+      cursor: pointer;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .intensity-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .int-btn {
+      background: var(--pill-violet);
+      color: #E9D5FF;
+      border: 1px solid var(--pill-violet-border);
+      border-radius: 8px;
+      padding: 9px 0;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .int-btn.active {
+      background: var(--neon-magenta);
+      color: #FFFFFF;
+      border-color: var(--neon-magenta);
+    }
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .ratio-btn {
+      background: var(--pill-violet);
+      color: #E9D5FF;
+      border: 1px solid var(--pill-violet-border);
+      border-radius: 8px;
+      padding: 9px 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .ratio-btn.active {
+      background: #1A1E14;
+      color: var(--neon-lime);
+      border: 1.5px solid var(--neon-lime);
+    }
+    .builder-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .output-panel {
+      min-height: 410px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-lime);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .output-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 10px;
+      padding: 28px 12px;
+    }
+    .clip-result-card {
+      background: #181A23;
+      border: 1px solid rgba(212, 255, 0, 0.35);
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-bottom: 12px;
+    }
+    .clip-player-shell {
+      width: 100%;
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .aspect-9-16 { width: 100%; max-width: 225px; aspect-ratio: 9 / 16; }
+    .aspect-1-1  { width: 100%; max-width: 310px; aspect-ratio: 1 / 1; }
+    .aspect-4-5  { width: 100%; max-width: 270px; aspect-ratio: 4 / 5; }
+    .aspect-16-9 { width: 100%; aspect-ratio: 16 / 9; }
+
+    .clip-player-shell video,
+    .clip-player-shell iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000;
+      object-fit: contain;
+    }
+    .yt-fallback-poster {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #0A0A0D;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 14px;
+    }
+    .yt-fallback-poster img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: blur(1px);
+    }
+    .yt-fallback-overlay {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 10, 13, 0.82);
+      border: 1px solid rgba(212, 255, 0, 0.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-width: 92%;
+    }
+
+    .caption-preview-strip {
+      background: #0D0E13;
+      border-left: 3px solid var(--neon-cyan);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #E5E7EB;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .ts-edit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #0D0E13;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .ts-num-input {
+      width: 68px;
+      background: #181A23;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 6px;
+      padding: 4px 7px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .ts-num-input:focus {
+      outline: none;
+      border-color: var(--neon-lime);
+    }
+    .mp4-editor-box {
+      background: #0D0E13;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mp4-editor-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .caption-edit-input {
+      width: 100%;
+      background: #181A23;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .caption-edit-input:focus {
+      outline: none;
+      border-color: var(--neon-lime);
+    }
+    .pos-pill {
+      background: #1B1D27;
+      color: #D1D5DB;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pos-pill.active {
+      background: var(--neon-cyan);
+      color: #0A0A0D;
+      border-color: var(--neon-cyan);
+    }
+    .clip-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .mini-btn {
+      background: #232635;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+    .mini-btn:hover { border-color: var(--neon-lime); }
+    .mini-btn.lime {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+      font-weight: 800;
+    }
+    .mini-btn.cyan {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--neon-cyan);
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+    .mini-btn.danger {
+      color: #FF6B8B;
+      border-color: rgba(255, 42, 133, 0.4);
+    }
+    .mini-btn.saved {
+      background: var(--pill-violet);
+      border-color: var(--neon-lime);
+      color: var(--neon-lime);
+    }
+
+    .generate-btn {
+      width: 100%;
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .generate-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 26px rgba(212, 255, 0, 0.35);
+    }
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Progress Box */
+    .progress-box {
+      background: #161822;
+      border: 1px solid var(--neon-cyan);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #252836;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-lime), var(--neon-cyan));
+      transition: width 0.25s ease;
+    }
+
+    /* 03: Template Library */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .f-pill {
+      background: #161821;
+      color: #D1D5DB;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .f-pill.active {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+    }
+    .lib-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .lib-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lib-card:hover {
+      border-color: var(--neon-lime);
+      transform: translateY(-2px);
+    }
+    .lib-card-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .lib-badge {
+      display: inline-block;
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--neon-cyan);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      margin-bottom: 8px;
+    }
+
+    /* 04: Weekly Planner */
+    .streak-box {
+      max-width: 280px;
+      margin: 0 auto 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-lime);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .day-card:hover {
+      border-color: rgba(212, 255, 0, 0.5);
+      transform: translateY(-2px);
+    }
+    .day-card.done {
+      border-color: var(--neon-lime);
+      background: rgba(212, 255, 0, 0.06);
+    }
+    .seg-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .seg {
+      height: 5px;
+      border-radius: 999px;
+      background: #252834;
+    }
+    .day-card.done .seg.on-lime { background: var(--neon-lime); }
+
+    /* 05 & 06: Dashboard & Community */
+    .dash-kpi-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .dash-mid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .dash-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ach-tile {
+      background: #181A22;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ach-tile.unlocked {
+      border-color: var(--neon-lime);
+      color: #FFFFFF;
+      opacity: 1;
+      box-shadow: 0 0 14px rgba(212, 255, 0, 0.14);
+    }
+    .ach-tile.locked {
+      opacity: 0.45;
+      color: var(--text-muted);
+    }
+    .challenge-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .chal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chal-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: var(--pill-violet);
+      color: #E9D5FF;
+      border: 1px solid var(--pill-violet-border);
+    }
+    .chal-btn.joined {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+    }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #181A22;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .rank-row.highlight {
+      border-color: var(--neon-lime);
+      background: rgba(212, 255, 0, 0.07);
+    }
+
+    .credit-line {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 22px;
+      padding-bottom: 12px;
+    }
+
+    /* Code Preview Block inside Backend Setup Drawer */
+    .code-pre {
+      background: #07080B;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: #D1D5DB;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 10px;
+    }
+
+    /* Modals (Engine Settings & Creator Profile / Auth) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-lime);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Neon Toast Notification (Replaces alert()) */
+    .toast-box {
+      position: fixed;
+      top: 104px;
+      right: 18px;
+      z-index: 3000;
+      background: #14161F;
+      border: 1px solid var(--neon-lime);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      transform: translateX(130%);
+      transition: transform 0.3s var(--ease);
+      max-width: 340px;
+    }
+    .toast-box.show {
+      transform: translateX(0);
+    }
+    .toast-box.error {
+      border-color: var(--neon-magenta);
+      color: #FFD1E2;
+    }
+
+    /* Bottom Floating Assistant Dock */
+    .assistant-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 12px;
+      z-index: 1100;
+      background: rgba(19, 20, 26, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-lime);
+      border-radius: 999px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dock-btn {
+      background: #1D202B;
+      color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dock-btn.primary {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+    }
+
+    /* ================================================================== */
+    /* INTEGRATED STAGE 1 WELCOME GREETING & STAGE 2 AUTH GATE            */
+    /* ================================================================== */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(212, 255, 0, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 20% 82%, rgba(255, 42, 133, 0.12) 0%, transparent 44%),
+        #0A0A0D;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .gate-overlay.gate-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .welcome-inner {
+      margin: auto;
+      max-width: 720px;
+      padding: 40px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .welcome-crest {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--neon-cyan);
+    }
+    .welcome-crest-line {
+      width: 34px;
+      height: 1px;
+      background: rgba(212, 255, 0, 0.45);
+    }
+    .welcome-headline {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6.2vw, 68px);
+      line-height: 1.02;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .welcome-progress-wrap {
+      width: min(320px, 80vw);
+      height: 5px;
+      border-radius: 999px;
+      background: #1B1D27;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .welcome-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-lime), var(--neon-cyan));
+      transition: width 0.15s linear;
+    }
+    .gate-topbar {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gate-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px 34px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-lime);
+      border-radius: 16px;
+      padding: 24px 22px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    }
+    .gate-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .gate-tabs.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gate-tab-btn {
+      background: var(--pill-violet);
+      color: #E9D5FF;
+      border: 1px solid var(--pill-violet-border);
+      border-radius: 9px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .gate-tab-btn.active {
+      background: var(--neon-lime);
+      color: #0A0A0D;
+      border-color: var(--neon-lime);
+    }
+    .gate-alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      border: 1px solid var(--neon-magenta);
+      background: rgba(255, 42, 133, 0.12);
+      color: #FFD1E2;
+    }
+    .gate-alert.success {
+      border-color: var(--neon-lime);
+      background: rgba(212, 255, 0, 0.10);
+      color: var(--neon-lime);
+    }
+    .gate-field {
+      margin-bottom: 12px;
+    }
+    .gate-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #E5E7EB;
+    }
+    .pw-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      background: #232635;
+      color: #D1D5DB;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .strength-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #232635;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .admin-hidden-control {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .ai-textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: var(--bg-input);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .ai-textarea:focus {
+      outline: none;
+      border-color: var(--neon-lime);
+    }
+    .ai-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .ai-toggle-pill.off {
+      background: #1C1E28;
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .kpi-grid-3,
+      .builder-grid,
+      .lib-grid,
+      .week-grid,
+      .dash-kpi-4,
+      .dash-mid-2,
+      .challenge-grid-3,
+      .mode-switch-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .ratio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .section-inner {
+        justify-content: flex-start;
+      }
+    }
+    @media (max-width: 768px) {
+      .active-section-pill, .engine-label-text { display: none; }
+      .brand-name { font-size: 17px; }
+      .page-section { padding: 102px 14px 86px; }
+      .assistant-dock {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        justify-content: space-between;
+      }
+      .dock-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Animated Geometric Splash Intro -->
+  <div id="pulseSplash">
+    <div class="splash-ring">
+      <span style="color:#D4FF00;font-family:var(--font-display);font-size:24px;">⚡</span>
+    </div>
+    <div class="splash-badge">Initializing Studio</div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- STAGE 1: PERSONALIZED WELCOME GREETING OVERLAY (SYNCED WITH INDEX)   -->
+  <!-- ==================================================================== -->
+  <section id="welcomeGateOverlay" class="gate-overlay gate-hidden" aria-label="Welcome Greeting">
+    <div class="welcome-inner">
+      <div class="welcome-crest">
+        <span class="welcome-crest-line"></span>
+        <span>AI CLIPPING OS &bull; CREATOR STUDIO</span>
+        <span class="welcome-crest-line"></span>
+      </div>
+      <div id="welcomeKicker" style="font-family:var(--font-mono);font-size:12px;color:var(--neon-lime);letter-spacing:0.14em;">GOOD EVENING</div>
+      <h1 id="welcomeHeadline" class="welcome-headline">
+        Good evening.<br /><span class="c-lime">Made for the way you tell stories.</span>
+      </h1>
+      <p style="font-size:14px;color:var(--text-muted);max-width:480px;line-height:1.5;">
+        Warming up your Gemini AI hook analyzer, dual-engine video cutter, and saved clips vault...
+      </p>
+      <div class="welcome-progress-wrap"><div id="welcomeProgressBar" class="welcome-progress-bar"></div></div>
+      <button id="skipWelcomeBtn" type="button" class="btn-lime" style="padding:12px 26px;">Jump Straight In →</button>
+      <div class="credit-line" style="margin-top:10px;">CREATED BY <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+    </div>
+  </section>
+
+  <!-- ==================================================================== -->
+  <!-- STAGE 2: SIGN IN, JOIN FREE & STEALTH ADMIN GATE                     -->
+  <!-- ==================================================================== -->
+  <section id="authGateOverlay" class="gate-overlay gate-hidden" aria-label="Creator Sign In">
+    <header class="gate-topbar">
+      <div id="gateBrandTrigger" style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name">AI CLIPPING OS</span>
+        <span class="mono-chip lime">V2.0</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="gateAdminShortcutBtn" type="button" class="mini-btn admin-hidden-control" style="border-color:var(--neon-magenta);color:var(--neon-magenta);">🛡️ Admin Space</button>
+        <button id="gateReplayWelcomeBtn" type="button" class="mini-btn">↺ Replay Welcome</button>
+        <button id="gateSkipToStudioBtn" type="button" class="mini-btn lime">Skip to Studio →</button>
+      </div>
+    </header>
+
+    <div class="gate-stage">
+      <div class="gate-card">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--neon-cyan);letter-spacing:0.1em;margin-bottom:4px;">YOUR CREATIVE SPACE</div>
+        <h2 id="gateHeading" style="font-family:var(--font-display);font-size:30px;text-transform:uppercase;letter-spacing:0.02em;">GOOD TO SEE YOU AGAIN</h2>
+        <p id="gateSubheading" style="font-size:12.5px;color:var(--text-muted);margin-top:4px;line-height:1.45;">Sign in with your email or phone number to sync your creator name, streak, and vault.</p>
+
+        <div id="gateTabBar" class="gate-tabs two-col" role="tablist">
+          <button id="gateTabLogin" type="button" class="gate-tab-btn active" role="tab" aria-selected="true">Sign In</button>
+          <button id="gateTabRegister" type="button" class="gate-tab-btn" role="tab" aria-selected="false">Join Free</button>
+          <button id="gateTabAdmin" type="button" class="gate-tab-btn admin-hidden-control" role="tab" aria-selected="false">🛡️ Admin</button>
+        </div>
+
+        <div id="gateAlert" class="gate-alert hidden" role="alert"></div>
+
+        <!-- PANEL 1: CREATOR SIGN IN -->
+        <form id="gateLoginForm" novalidate>
+          <div class="pill-wrap" id="gateIdModeGroup" style="margin-bottom:12px;">
+            <button type="button" class="v-pill active" data-idmode="auto">Smart Detect</button>
+            <button type="button" class="v-pill" data-idmode="email">Email</button>
+            <button type="button" class="v-pill" data-idmode="phone">Phone</button>
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row">
+              <label for="gateLoginIdentifier" id="gateLoginLabel">Email or Phone Number</label>
+              <span id="gateDetectBadge" class="mono-chip cyan">SMART</span>
+            </div>
+            <input id="gateLoginIdentifier" type="text" class="dark-input" placeholder="you@example.com or +91 98765 43210" autocomplete="username" required />
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateLoginPassword">Password</label></div>
+            <div class="pw-row">
+              <input id="gateLoginPassword" type="password" class="dark-input" style="padding-right:64px;" placeholder="Your password" autocomplete="current-password" required />
+              <button type="button" class="pw-toggle" data-pwtarget="gateLoginPassword">Show</button>
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:14px;cursor:pointer;">
+            <input id="gateRememberMe" type="checkbox" checked style="accent-color:var(--neon-lime);" />
+            <span>Keep me signed in on this device</span>
+          </label>
+          <button type="submit" class="generate-btn" style="font-size:17px;padding:13px;">STEP INTO STUDIO →</button>
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px;">
+            First time here? <button type="button" id="gateSwitchToReg" style="background:none;border:none;color:var(--neon-lime);font-weight:800;cursor:pointer;">Create your account</button>
+          </p>
+        </form>
+
+        <!-- PANEL 2: JOIN FREE -->
+        <form id="gateRegisterForm" class="hidden" novalidate>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateRegName">What should we call you?</label></div>
+            <input id="gateRegName" type="text" class="dark-input" placeholder="e.g. Utkarsh Raghuanshi" autocomplete="name" required />
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateRegEmail">Your Email</label></div>
+            <input id="gateRegEmail" type="email" class="dark-input" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row">
+              <label for="gateRegPhone">Phone Number (Optional)</label>
+              <span class="mono-chip">OPTIONAL</span>
+            </div>
+            <input id="gateRegPhone" type="tel" class="dark-input" placeholder="+91 98765 43210" autocomplete="tel" />
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateRegPassword">Choose a Password</label></div>
+            <div class="pw-row">
+              <input id="gateRegPassword" type="password" class="dark-input" style="padding-right:64px;" placeholder="At least 8 characters" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" data-pwtarget="gateRegPassword">Show</button>
+            </div>
+            <div class="strength-track"><div id="gateStrengthBar" class="strength-fill"></div></div>
+            <span id="gateStrengthHint" style="font-size:11px;color:var(--text-muted);display:block;margin-top:4px;">Pick at least 8 characters — mix in a capital letter and a number.</span>
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateRegConfirm">Type Password Again</label></div>
+            <input id="gateRegConfirm" type="password" class="dark-input" placeholder="Confirm your password" autocomplete="new-password" required />
+          </div>
+          <button type="submit" class="generate-btn" style="font-size:17px;padding:13px;">CREATE ACCOUNT &amp; OPEN STUDIO →</button>
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px;">
+            Already have an account? <button type="button" id="gateSwitchToLogin" style="background:none;border:none;color:var(--neon-lime);font-weight:800;cursor:pointer;">Sign in instead</button>
+          </p>
+        </form>
+
+        <!-- PANEL 3: STEALTH OWNER ADMIN SIGN IN -->
+        <form id="gateAdminForm" class="hidden" novalidate>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,42,133,0.10);border:1px solid var(--neon-magenta);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--neon-magenta);font-weight:700;">OWNER &amp; TEAM CONTROLS</div>
+              <div style="font-size:11.5px;color:#E5E7EB;">Tap Auto-Fill to load owner credentials.</div>
+            </div>
+            <button type="button" id="gateFillAdminBtn" class="mini-btn lime">Auto-Fill</button>
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row">
+              <label for="gateAdminId">Admin Email or Username</label>
+              <span class="mono-chip pink">OWNER</span>
+            </div>
+            <input id="gateAdminId" type="text" class="dark-input" placeholder="admin@clippingos.io" />
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateAdminPw">Admin Password</label></div>
+            <div class="pw-row">
+              <input id="gateAdminPw" type="password" class="dark-input" style="padding-right:64px;" placeholder="Your admin password" />
+              <button type="button" class="pw-toggle" data-pwtarget="gateAdminPw">Show</button>
+            </div>
+          </div>
+          <div class="gate-field">
+            <div class="gate-label-row"><label for="gateAdminKey">Personal Security Key</label></div>
+            <div class="pw-row">
+              <input id="gateAdminKey" type="password" class="dark-input" style="padding-right:64px;" placeholder="e.g. LUX-ADMIN-01" />
+              <button type="button" class="pw-toggle" data-pwtarget="gateAdminKey">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="generate-btn" style="font-size:17px;padding:13px;background:var(--neon-magenta);color:#FFFFFF;">🛡️ UNLOCK ADMIN STUDIO</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="credit-line" style="padding-bottom:22px;">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+  </section>
+
+  <!-- Toast Box -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- Top Navbar with 3-Line Menu Trigger -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Open sections menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div id="brandTrigger" class="brand" data-go="home">
+          <span class="brand-icon">⚡</span>
+          <span class="brand-name">AI CLIPPING OS</span>
+        </div>
+        <span id="activeBadge" class="active-section-pill">01 / HOME</span>
+        <span id="adminOnlyBadge" class="admin-only-badge">ADMIN ACCESS</span>
+      </div>
+
+      <div class="nav-right">
+        <button id="openEngineModalBtn" type="button" class="engine-pill" title="Configure Cloud FFmpeg Backend or Browser Engine">
+          <span id="navEngineDot" class="engine-dot"></span>
+          <span class="engine-label-text" id="navEngineText">BROWSER ENGINE</span>
+        </button>
+        <div class="streak-pill" title="Active Creator Streak">🔥 <span id="navStreak">0</span></div>
+        <button id="openAuthModalBtn" type="button" class="avatar-btn" title="Creator Profile / Sign In">👤</button>
+        <button type="button" class="nav-cta" data-go="builder">STUDIO</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Continuous Scrolling Neon Ticker Bar -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      ⚡ DUAL-ENGINE VIDEO CUTTER • REAL MP4 UPLOADS + ZERO-BLOCK YOUTUBE PLAYER • 100-POINT AI HOOK SCORING • 9:16 &amp; 16:9 VIRAL HOOK EXTRACTION • EN + हिंदी AUTO CAPTIONS • ZERO WATERMARK EXPORTS • ⚡ DUAL-ENGINE VIDEO CUTTER • REAL MP4 UPLOADS + ZERO-BLOCK YOUTUBE PLAYER
+    </div>
+  </div>
+
+  <!-- Full-Screen Circular-Reveal 3-Line Menu -->
+  <nav id="navOverlay" class="nav-overlay" aria-label="Studio Sections">
+    <div class="nav-overlay-label">Select Workspace Section</div>
+    <a class="nav-link active-link" data-target="home" style="--i:1"><span class="num">01</span> Home Overview</a>
+    <a class="nav-link" data-target="builder" style="--i:2"><span class="num">02</span> Build Your Clip</a>
+    <a class="nav-link" data-target="library" style="--i:3"><span class="num">03</span> Hooks &amp; Captions</a>
+    <a class="nav-link" data-target="planner" style="--i:4"><span class="num">04</span> Weekly Planner</a>
+    <a class="nav-link" data-target="dashboard" style="--i:5"><span class="num">05</span> Creator Dashboard</a>
+    <a class="nav-link" data-target="community" style="--i:6"><span class="num">06</span> Community &amp; Challenges</a>
+  </nav>
+
+  <!-- Full-Window Animated Sections Stage -->
+  <main class="stage">
+
+    <!-- ================================================================== -->
+    <!-- 01: HOME OVERVIEW                                                  -->
+    <!-- ================================================================== -->
+    <section id="home" class="page-section active">
+      <div class="section-inner hero-wrap">
+        <div class="hero-aura"></div>
+        <div class="hero-orbit"></div>
+
+        <div><span class="hero-badge">⚡ DUAL-ENGINE V2 • REAL MP4 CUTS + OFFICIAL YOUTUBE PLAYER • 100-POINT SCORING</span></div>
+        <h1 class="hero-title">
+          <span class="hero-word w1 c-lime">CLIP.</span> <span class="hero-word w2 c-pink">CAPTION.</span><br />
+          <span class="hero-word w3 c-cyan">DOMINATE.</span>
+        </h1>
+        <p class="hero-sub">
+          Upload any <strong>MP4 / MOV / WEBM</strong> to crop &amp; export real vertical clips (via Cloud FFmpeg or Built-in Browser Engine), or paste any <strong>YouTube link</strong> to play AI-scored viral hooks with zero 403 blocks.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-lime" data-go="builder">START YOUR CLIP</button>
+          <button type="button" class="btn-ghost" data-go="library">BROWSE HOOKS &amp; CAPTIONS</button>
+        </div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-lime">⚡</span><span class="c-lime">LIVE</span></div>
+            <div class="kpi-num" id="homeClipsNum">0</div>
+            <div class="kpi-label">Your Clips Generated</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-pink">🎯</span><span class="c-pink">SCORE</span></div>
+            <div class="kpi-num" id="homeAvgScoreNum">0</div>
+            <div class="kpi-label">Average Viral Hook Score</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-cyan">🔥</span><span class="c-cyan">STREAK</span></div>
+            <div class="kpi-num" id="homeStreakNum">0</div>
+            <div class="kpi-label">Days Completed This Week</div>
+          </div>
+        </div>
+        <div class="credit-line">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 02: BUILD YOUR CLIP (DUAL-MODE STUDIO)                             -->
+    <!-- ================================================================== -->
+    <section id="builder" class="page-section">
+      <div class="section-inner top-align">
+        <div class="section-head">
+          <h2 class="section-title">BUILD YOUR <span class="c-lime">VIRAL CLIP</span></h2>
+          <p class="section-sub">Choose <strong>Upload MP4</strong> for real downloadable cropped videos, or <strong>YouTube Link</strong> for instant zero-block timestamped playback.</p>
+        </div>
+
+        <!-- Dual Input Mode Switcher -->
+        <div class="mode-switch-bar">
+          <button id="modeUploadBtn" type="button" class="mode-switch-btn active">
+            <div>
+              <div class="mode-title">📤 UPLOAD MP4 (REAL EXPORT)</div>
+              <div class="mode-sub">Cloud FFmpeg or Built-in Browser Clipper • Real video downloads</div>
+            </div>
+            <span class="mode-tag lime">RECOMMENDED</span>
+          </button>
+
+          <button id="modeYoutubeBtn" type="button" class="mode-switch-btn">
+            <div>
+              <div class="mode-title">▶ YOUTUBE LINK (OFFICIAL PLAYER)</div>
+              <div class="mode-sub">Official timestamped embeds + share links • Zero 403/429 blocks</div>
+            </div>
+            <span class="mode-tag cyan">INSTANT</span>
+          </button>
+        </div>
+
+        <div class="builder-grid">
+          <!-- LEFT: STUDIO CONTROLS -->
+          <div class="builder-left">
+
+            <!-- CARD 1A: MP4 FILE UPLOAD -->
+            <div id="uploadControlCard" class="control-card">
+              <div class="control-head">
+                <span>1. SOURCE VIDEO FILE</span>
+                <span class="c-lime" style="font-family:var(--font-mono);font-size:11px;">.MP4 / .MOV / .WEBM</span>
+              </div>
+
+              <input id="videoFileInput" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" class="hidden" />
+
+              <div id="mp4Dropzone" class="dropzone">
+                <div style="font-size:28px;margin-bottom:6px;">🎬</div>
+                <div style="font-weight:800;font-size:14px;margin-bottom:4px;">Drop your MP4 here or <span class="c-lime" style="text-decoration:underline;">browse device</span></div>
+                <div style="font-size:12px;color:var(--text-muted);">Works offline via Browser Engine or via your Cloud Run / Render FFmpeg server</div>
+              </div>
+
+              <div id="mp4LoadedBox" class="file-loaded-box hidden">
+                <div style="min-width:0;">
+                  <div id="mp4FileName" style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">video.mp4</div>
+                  <div class="file-meta-badges">
+                    <span id="mp4FileSize" class="mono-chip">0 MB</span>
+                    <span id="mp4FileDuration" class="mono-chip lime">00:00</span>
+                  </div>
+                </div>
+                <button id="clearMp4Btn" type="button" class="mini-btn danger">✕ Remove</button>
+              </div>
+            </div>
+
+            <!-- CARD 1B: YOUTUBE LINK INPUT -->
+            <div id="youtubeControlCard" class="control-card hidden">
+              <div class="control-head">
+                <span>1. YOUTUBE VIDEO LINK</span>
+                <button id="trySampleYtBtn" type="button" class="v-pill" style="padding:4px 9px;">TRY SAMPLE LINK</button>
+              </div>
+              <div class="field-stack">
+                <input id="youtubeUrlInput" type="url" class="dark-input" placeholder="https://www.youtube.com/watch?v=... or youtu.be/..." />
+              </div>
+              <div id="ytIdDetectedRow" class="hidden" style="margin-bottom:8px;">
+                <span class="mono-chip cyan">✓ VIDEO ID: <strong id="ytIdText"></strong></span>
+              </div>
+              <div style="margin-bottom:8px;">
+                <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">Video Length (keeps timestamps inside your video):</div>
+                <div class="pill-wrap" id="ytDurationGroup">
+                  <button type="button" class="v-pill active" data-ytdur="58">~1 MIN / SHORT</button>
+                  <button type="button" class="v-pill" data-ytdur="180">2–5 MIN</button>
+                  <button type="button" class="v-pill" data-ytdur="480">10+ MIN PODCAST</button>
+                </div>
+              </div>
+              <p style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+                Opens exact timestamped segments on YouTube (and plays inline once hosted on Vercel/Netlify). Switch to <strong class="c-lime">Upload MP4</strong> for direct video downloads.
+              </p>
+            </div>
+            <!-- CARD 2: HOOK FOCUS, GEMINI AI SCRIPT ANALYZER & CAPTIONS -->
+            <div class="control-card">
+              <div class="control-head">
+                <span>2. GEMINI AI HOOK ANALYZER &amp; CAPTIONS</span>
+                <button id="geminiAiToggleBtn" type="button" class="ai-toggle-pill" title="Toggle Real Gemini AI Hook Scoring & Captions">✨ GEMINI AI: ON</button>
+              </div>
+              <div class="field-stack">
+                <input id="topicFocusInput" type="text" class="dark-input" placeholder="Topic / Hook Focus (e.g. podcast punchlines, fitness myth busting, Hinglish roast...)" />
+                <textarea id="scriptTranscriptInput" class="ai-textarea" placeholder="Optional: Paste your video transcript, rough script, or key moments with timestamps (e.g. 0:15 secret trick, 0:45 big reveal) — Gemini AI will write custom viral titles, EN/हिंदी captions, hashtags &amp; dynamic 100-point scores!"></textarea>
+              </div>
+              <div class="pill-wrap" id="captionStyleGroup">
+                <button type="button" class="cap-pill active" data-caption="en-bold">⚡ EN BOLD NEON</button>
+                <button type="button" class="cap-pill" data-caption="hinglish">🇮🇳 हिंदी + EN MIX</button>
+                <button type="button" class="cap-pill" data-caption="hormozi">🔥 VIRAL POP</button>
+                <button type="button" class="cap-pill" data-caption="minimal">✨ CLEAN MINIMAL</button>
+              </div>
+            </div>
+
+            <!-- CARD 3: CLIP COUNT, INTENSITY & ASPECT RATIO -->
+            <div class="control-card">
+              <div class="control-head">
+                <span>3. OUTPUT RATIO &amp; CLIP SETTINGS</span>
+                <span id="clipCountReadout" class="c-lime" style="font-family:var(--font-mono);font-size:12px;">3 CLIPS • 10s</span>
+              </div>
+
+              <div class="ratio-grid" id="ratioGroup">
+                <button type="button" class="ratio-btn active" data-ratio="9:16 Vertical">9:16 REELS</button>
+                <button type="button" class="ratio-btn" data-ratio="1:1 Square">1:1 SQUARE</button>
+                <button type="button" class="ratio-btn" data-ratio="4:5 Portrait">4:5 FEED</button>
+                <button type="button" class="ratio-btn" data-ratio="16:9 Landscape">16:9 WIDE</button>
+              </div>
+
+              <div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+                  <span>Number of Viral Clips</span>
+                  <span id="sliderClipLabel" class="c-lime" style="font-family:var(--font-mono);">3 clips</span>
+                </div>
+                <input id="clipCountSlider" type="range" min="1" max="4" value="3" class="lime-slider" />
+                <div class="slider-ticks"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+              </div>
+
+              <div style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:6px;">
+                  <span>Target Clip Length (Full Audio Supported)</span>
+                  <span class="c-cyan" style="font-family:var(--font-mono);font-size:11px;">WEB AUDIO ON</span>
+                </div>
+                <div class="pill-wrap" id="clipLengthGroup">
+                  <button type="button" class="v-pill" data-cliplen="8">8s FAST</button>
+                  <button type="button" class="v-pill active" data-cliplen="15">15s REELS</button>
+                  <button type="button" class="v-pill" data-cliplen="30">30s SHORT</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Hook Aggression / Pacing Intensity (1–5)</div>
+                <div class="intensity-row" id="intensityGroup">
+                  <button type="button" class="int-btn" data-int="1">1</button>
+                  <button type="button" class="int-btn" data-int="2">2</button>
+                  <button type="button" class="int-btn" data-int="3">3</button>
+                  <button type="button" class="int-btn active" data-int="4">4</button>
+                  <button type="button" class="int-btn" data-int="5">5</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="generateClipsBtn" type="button" class="generate-btn">⚡ GENERATE REAL MP4 CLIPS</button>
+          </div>
+
+          <!-- RIGHT: OUTPUT STAGE -->
+          <div class="builder-right">
+            <div class="output-panel">
+              <div class="control-head" style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+                <span id="outputPanelTitle">EXPORTED CLIPS STAGE</span>
+                <span id="outputClipCountBadge" class="mono-chip lime">0 CLIPS</span>
+              </div>
+
+              <!-- Live Progress Container -->
+              <div id="renderProgressBox" class="progress-box hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <strong id="renderStatusText" style="font-size:13px;color:var(--neon-cyan);">Analyzing viral hooks...</strong>
+                  <span id="renderPercentText" style="font-family:var(--font-mono);font-size:12px;color:var(--neon-lime);">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div id="renderProgressFill" class="progress-bar-fill"></div>
+                </div>
+              </div>
+
+              <!-- Empty State -->
+              <div id="outputEmptyState" class="output-empty">
+                <div style="font-size:38px;">⚡</div>
+                <div style="font-family:var(--font-display);font-size:24px;color:#FFFFFF;letter-spacing:0.03em;">READY TO CUT VIRAL CLIPS</div>
+                <p style="font-size:13px;max-width:360px;line-height:1.5;">
+                  Upload an <strong>.mp4 / .mov / .webm</strong> video on the left to cut real downloadable clips, or switch to <strong>YouTube Link</strong> for instant timestamped embeds.
+                </p>
+              </div>
+
+              <!-- Generated Clips List -->
+              <div id="generatedClipsContainer"></div>
+            </div>
+          </div>
+        </div>
+        <div class="credit-line">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 03: HOOKS & CAPTIONS LIBRARY                                       -->
+    <!-- ================================================================== -->
+    <section id="library" class="page-section">
+      <div class="section-inner top-align">
+        <div class="section-head">
+          <h2 class="section-title">HOOKS &amp; <span class="c-cyan">CAPTIONS</span></h2>
+          <p class="section-sub">Click any proven viral hook formula below to load it directly into your Studio Builder with matching EN or हिंदी caption presets.</p>
+        </div>
+
+        <div class="filter-pills" id="libraryFilterGroup">
+          <button type="button" class="f-pill active" data-filter="all">All Presets</button>
+          <button type="button" class="f-pill" data-filter="hooks">Viral Hooks</button>
+          <button type="button" class="f-pill" data-filter="hinglish">Hindi + EN</button>
+          <button type="button" class="f-pill" data-filter="podcast">Podcasts</button>
+          <button type="button" class="f-pill" data-filter="story">Storytelling</button>
+        </div>
+
+        <div id="libraryGrid" class="lib-grid"></div>
+        <div class="credit-line">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 04: WEEKLY PLANNER                                                 -->
+    <!-- ================================================================== -->
+    <section id="planner" class="page-section">
+      <div class="section-inner top-align">
+        <div class="section-head">
+          <h2 class="section-title">WEEKLY <span class="c-pink">CLIP PLANNER</span></h2>
+          <p class="section-sub">Tap any day card to mark your daily short-form drop complete and build your creator streak.</p>
+        </div>
+
+        <div class="streak-box">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--neon-cyan);letter-spacing:0.08em;">ACTIVE CREATOR STREAK</div>
+          <div style="font-family:var(--font-display);font-size:44px;color:var(--neon-lime);line-height:1.1;margin:4px 0;">🔥 <span id="plannerStreakNum">0</span> DAYS</div>
+          <div id="plannerProgressText" style="font-size:12px;color:var(--text-muted);">0 of 7 weekly drops completed</div>
+        </div>
+
+        <div id="weekGrid" class="week-grid"></div>
+        <div class="credit-line">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 05: CREATOR DASHBOARD & SAVED CLIPS VAULT                          -->
+    <!-- ================================================================== -->
+    <section id="dashboard" class="page-section">
+      <div class="section-inner top-align">
+        <div class="section-head">
+          <h2 class="section-title">CREATOR <span class="c-lime">DASHBOARD</span></h2>
+          <p class="section-sub">Live workspace telemetry, your saved clips vault, unlocked creator badges, and Cloud FFmpeg backend controls.</p>
+        </div>
+
+        <div class="dash-kpi-4">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-lime">CLIPS</span><span class="c-lime">⚡</span></div>
+            <div class="kpi-num" id="dashTotalClips">0</div>
+            <div class="kpi-label">Total Generated</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-cyan">VAULT</span><span class="c-cyan">★</span></div>
+            <div class="kpi-num" id="dashSavedClips">0</div>
+            <div class="kpi-label">Saved In Library</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-pink">VIRAL</span><span class="c-pink">🎯</span></div>
+            <div class="kpi-num" id="dashAvgScore">0</div>
+            <div class="kpi-label">Avg Viral Score</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="c-lime">STREAK</span><span class="c-lime">🔥</span></div>
+            <div class="kpi-num" id="dashStreak">0</div>
+            <div class="kpi-label">Weekly Streak</div>
+          </div>
+        </div>
+
+        <div class="dash-mid-2">
+          <!-- Saved Clips Vault -->
+          <div class="dash-card">
+            <div class="control-head">
+              <span>★ SAVED CLIPS VAULT</span>
+              <button id="clearVaultBtn" type="button" class="mini-btn danger">Clear Vault</button>
+            </div>
+            <div id="savedVaultContainer" style="max-height:360px;overflow-y:auto;padding-right:4px;"></div>
+          </div>
+
+          <!-- Achievements & Backend Quick Status -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="dash-card">
+              <div class="control-head">
+                <span>🏆 CREATOR ACHIEVEMENTS</span>
+                <span id="achCountBadge" class="mono-chip lime">0 / 6</span>
+              </div>
+              <div id="achievementsGrid" class="ach-grid"></div>
+            </div>
+
+            <div class="dash-card" style="border-color:var(--border-lime);">
+              <div class="control-head">
+                <span>☁️ CLOUD VIDEO ENGINE</span>
+                <button id="dashOpenEngineBtn" type="button" class="mini-btn cyan">Configure / Get Code</button>
+              </div>
+              <p id="dashEngineSummary" style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">
+                Running in Built-in Browser Engine mode (works anywhere with zero server). Connect Render or Google Cloud Run anytime for server-side FFmpeg H.264 MP4 encoding.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="credit-line">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 06: COMMUNITY & CHALLENGES                                         -->
+    <!-- ================================================================== -->
+    <section id="community" class="page-section">
+      <div class="section-inner top-align">
+        <div class="section-head">
+          <h2 class="section-title">COMMUNITY &amp; <span class="c-pink">CHALLENGES</span></h2>
+          <p class="section-sub">Join weekly short-form sprints and watch your creator rank rise automatically as you generate and save viral clips.</p>
+        </div>
+
+        <div id="challengesGrid" class="challenge-grid-3"></div>
+
+        <div class="dash-card">
+          <div class="control-head">
+            <span>🔥 LIVE CREATOR LEADERBOARD</span>
+            <span class="mono-chip lime">UPDATED REAL-TIME</span>
+          </div>
+          <div id="leaderboardList"></div>
+        </div>
+        <div class="credit-line">Created by <span class="c-lime">Whiskey... / Utkarsh Raghuanshi</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Floating Assistant Dock -->
+  <div class="assistant-dock">
+    <button type="button" class="dock-btn primary" data-go="builder">⚡ New Clip</button>
+    <button type="button" class="dock-btn" data-go="library">📚 Hooks</button>
+    <button type="button" class="dock-btn" data-go="dashboard">★ Vault</button>
+    <button type="button" class="dock-btn" id="dockEngineBtn">☁️ Engine</button>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL 1: CLOUD VIDEO ENGINE & BACKEND SETUP KIT                      -->
+  <!-- ==================================================================== -->
+  <div id="engineModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:24px;letter-spacing:0.03em;">☁️ VIDEO ENGINE &amp; BACKEND KIT</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Connect Render or Google Cloud Run for FFmpeg MP4 cuts, or use the automatic Browser Engine.</p>
+        </div>
+        <button type="button" class="mini-btn" data-close-modal="engineModal">✕ Close</button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Backend Server URL (Render / Google Cloud Run)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="backendUrlInput" type="url" class="dark-input" style="flex:1;min-width:220px;" placeholder="https://ai-clipper-backend-xxxx.onrender.com or https://...run.app" />
+          <button id="testBackendBtn" type="button" class="mini-btn lime" style="padding:10px 14px;">Test &amp; Save</button>
+        </div>
+        <p id="backendStatusText" style="font-size:11.5px;color:var(--neon-cyan);margin-top:6px;font-family:var(--font-mono);">
+          Status: Built-in Browser Engine Active (Zero Server Needed)
+        </p>
+      </div>
+
+      <div style="margin-bottom:14px;border-top:1px solid var(--border-subtle);padding-top:14px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">✨ Gemini AI API Key <span style="color:var(--text-muted);font-weight:500;">(Optional — Leave Blank in Preview)</span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="geminiApiKeyInput" type="password" class="dark-input" style="flex:1;min-width:220px;" placeholder="Leave empty in Preview, or paste key if self-hosting on Vercel" />
+          <button id="saveGeminiKeyBtn" type="button" class="mini-btn cyan" style="padding:10px 14px;">Save Key</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:5px;">
+          Powers real-time viral hook scoring, custom EN + हिंदी captions, and smart hashtags via <code>gemini-3-flash-preview</code>.
+        </p>
+      </div>
+
+      <div style="border-top:1px solid var(--border-subtle);padding-top:14px;">
+        <div class="control-head" style="margin-bottom:8px;">
+          <span>📦 FIXED BACKEND FILES (COPY TO GITHUB)</span>
+          <button id="copyBackendCodeBtn" type="button" class="mini-btn lime">Copy File</button>
+        </div>
+        <div class="pill-wrap" id="backendKitTabs">
+          <button type="button" class="v-pill active" data-kit="server">server.js (Fixed)</button>
+          <button type="button" class="v-pill" data-kit="docker">Dockerfile (Latest yt-dlp)</button>
+          <button type="button" class="v-pill" data-kit="package">package.json</button>
+        </div>
+        <pre id="backendCodePreview" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL 2: CREATOR PROFILE / SIGN IN / STEALTH ADMIN                   -->
+  <!-- ==================================================================== -->
+  <div id="authModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--neon-cyan);">YOUR CREATIVE SPACE</div>
+          <h3 style="font-family:var(--font-display);font-size:26px;letter-spacing:0.03em;">CREATOR PROFILE</h3>
+        </div>
+        <button type="button" class="mini-btn" data-close-modal="authModal">✕ Close</button>
+      </div>
+
+      <div class="field-stack">
+        <label style="font-size:12px;font-weight:700;">Creator Display Name</label>
+        <input id="profileNameInput" type="text" class="dark-input" placeholder="e.g. Utkarsh Raghuanshi" />
+
+        <label style="font-size:12px;font-weight:700;margin-top:6px;">Email (Optional)</label>
+        <input id="profileEmailInput" type="email" class="dark-input" placeholder="you@example.com" />
+      </div>
+
+      <button id="saveProfileBtn" type="button" class="generate-btn" style="font-size:16px;padding:12px;margin-top:6px;">SAVE &amp; CONTINUE TO STUDIO</button>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+        <button id="profileReplayWelcomeBtn" type="button" class="mini-btn" style="flex:1;justify-content:center;">↺ Replay Welcome</button>
+        <button id="profileSwitchAccountBtn" type="button" class="mini-btn cyan" style="flex:1;justify-content:center;">🔐 Switch Account / Sign Out</button>
+      </div>
+
+      <div id="adminControlsBox" class="hidden" style="margin-top:14px;padding:12px;border:1px solid var(--neon-magenta);border-radius:10px;background:rgba(255,42,133,0.08);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--neon-magenta);font-weight:700;margin-bottom:6px;">🛡️ OWNER ADMIN CONTROLS UNLOCKED</div>
+        <p style="font-size:12px;color:#D1D5DB;margin-bottom:8px;">Reset all workspace metrics or inspect backend endpoints.</p>
+        <button id="adminResetStatsBtn" type="button" class="mini-btn danger">Reset All Local Stats to 0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- COMPLETE STUDIO ENGINE & INTERACTION SCRIPT                          -->
+  <!-- ==================================================================== -->
+  <script>
+    (function () {
+      /* ------------------------------------------------------------------
+         1. FIXED BACKEND FILE TEMPLATES (FOR GITHUB / RENDER / CLOUD RUN)
+      ------------------------------------------------------------------ */
+      const BACKEND_FILES = {
+        server: `const express = require("express");
+const cors = require("cors");
+const multer = require("multer");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
+const fs = require("fs");
+const path = require("path");
+
+const execFileAsync = promisify(execFile);
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+app.use(cors({ origin: "*" }));
+app.use(express.json({ limit: "25mb" }));
+
+const TMP_DIR = path.join(__dirname, "tmp");
+const CLIPS_DIR = path.join(__dirname, "public", "clips");
+fs.mkdirSync(TMP_DIR, { recursive: true });
+fs.mkdirSync(CLIPS_DIR, { recursive: true });
+
+app.use("/clips", express.static(CLIPS_DIR));
+
+const upload = multer({
+  dest: TMP_DIR,
+  limits: { fileSize: 500 * 1024 * 1024 },
+});
+
+function getCropFilter(aspectRatio = "9:16 Vertical") {
+  if (aspectRatio.startsWith("9:16")) {
+    return "crop=min(iw\\\\,ih*9/16):ih,scale=720:1280:flags=lanczos";
+  }
+  if (aspectRatio.startsWith("1:1")) {
+    return "crop=min(iw\\\\,ih):min(iw\\\\,ih),scale=720:720:flags=lanczos";
+  }
+  if (aspectRatio.startsWith("4:5")) {
+    return "crop=min(iw\\\\,ih*4/5):ih,scale=720:900:flags=lanczos";
+  }
+  return "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2";
+}
+
+async function cutVideoSegments(sourcePath, clips, aspectRatio, baseUrl) {
+  const vf = getCropFilter(aspectRatio);
+  const results = [];
+
+  for (let i = 0; i < clips.length; i++) {
+    const clip = clips[i];
+    const start = Math.max(0, Number(clip.startSec ?? clip.start ?? 0));
+    const end = Math.max(start + 2, Number(clip.endSec ?? clip.end ?? start + 12));
+    const duration = Math.max(2, end - start);
+    const outName = \`clip_\${Date.now()}_\${i}.mp4\`;
+    const outPath = path.join(CLIPS_DIR, outName);
+
+    await execFileAsync("ffmpeg", [
+      "-y", "-ss", String(start), "-i", sourcePath,
+      "-t", String(duration), "-vf", vf,
+      "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+      "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+      outPath,
+    ]);
+
+    results.push({ ...clip, start, end, videoUrl: \`\${baseUrl}/clips/\${outName}\` });
+  }
+  return results;
+}
+
+app.get("/", (_req, res) => res.json({ status: "ok", service: "AI Clipping OS Backend V2" }));
+app.get("/health", (_req, res) => res.json({ status: "healthy" }));
+
+app.post("/api/upload-clips", upload.single("video"), async (req, res) => {
+  const uploadedPath = req.file?.path;
+  try {
+    if (!uploadedPath) return res.status(400).json({ error: "No video file received." });
+    const aspectRatio = req.body.aspectRatio || "9:16 Vertical";
+    const clips = JSON.parse(req.body.clips || "[]");
+    const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+    const baseUrl = \`\${protocol}://\${req.get("host")}\`;
+    const cutClips = await cutVideoSegments(uploadedPath, clips, aspectRatio, baseUrl);
+    return res.json({ clips: cutClips });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "FFmpeg processing failed." });
+  } finally {
+    if (uploadedPath && fs.existsSync(uploadedPath)) fs.unlink(uploadedPath, () => {});
+  }
+});
+
+app.listen(PORT, () => console.log(\`AI Clipping OS Backend listening on \${PORT}\`));`,
+
+        docker: `FROM node:20-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \\
+    ffmpeg python3 curl ca-certificates \\
+  && curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp \\
+  && chmod a+rx /usr/local/bin/yt-dlp \\
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --production
+COPY . .
+
+EXPOSE 8080
+CMD ["node", "server.js"]`,
+
+        package: `{
+  "name": "ai-clipper-backend",
+  "version": "2.0.0",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}`
+      };
+
+      /* ------------------------------------------------------------------
+         2. STATIC PRESET DATA (HOOKS, PLANNER, CHALLENGES)
+      ------------------------------------------------------------------ */
+      const HOOK_PRESETS = [
+        { id: "h1", cat: "hooks", badge: "VIRAL HOOK", title: "3-Second Pattern Interrupt", caption: "en-bold", intensity: 5, topic: "Shocking opening hook + bold truth reveal", desc: "Starts mid-sentence with a high-contrast statement to freeze thumb scrolling." },
+        { id: "h2", cat: "hinglish", badge: "HINDI + EN", title: "Desi Creator Viral Punch", caption: "hinglish", intensity: 4, topic: "Relatable Hinglish punchlines & creator growth tips", desc: "Blends Hindi energy with clean English keywords for massive Indian Reels reach." },
+        { id: "h3", cat: "podcast", badge: "PODCAST", title: "Hot-Take Climax Extractor", caption: "hormozi", intensity: 4, topic: "Controversial podcast opinions & guest mic-drop moments", desc: "Isolates heated debates and crisp 1-liner takeaways from long interviews." },
+        { id: "h4", cat: "story", badge: "STORYTELLING", title: "Cliffhanger Loop Builder", caption: "minimal", intensity: 3, topic: "High-retention storytelling arc with loopable ending", desc: "Ends right before the next beat so viewers replay twice automatically." },
+        { id: "h5", cat: "hinglish", badge: "HINDI + EN", title: "Motivational Grind Cut", caption: "hinglish", intensity: 5, topic: "Hard-hitting mindset advice in Hindi + English", desc: "Punchy neon captions timed to peak vocal emphasis for high share rates." },
+        { id: "h6", cat: "hooks", badge: "VIRAL HOOK", title: "Mistake vs Fix Breakdown", caption: "hormozi", intensity: 4, topic: "Stop doing this mistake — do this instead breakdown", desc: "Classic problem-to-solution frame that maximizes saves and bookmarks." }
+      ];
+
+      const WEEKLY_DAYS = [
+        { day: "MON", title: "Hook Sprint", desc: "Cut 2 high-energy 9:16 opener clips" },
+        { day: "TUE", title: "Hindi + EN Drop", desc: "Export 1 bilingual captioned short" },
+        { day: "WED", title: "Podcast Chop", desc: "Extract a 90+ viral score debate clip" },
+        { day: "THU", title: "Story Loop", desc: "Publish a seamless replayable short" },
+        { day: "FRI", title: "Trend Remix", desc: "Test intensity 5 pacing on a new upload" },
+        { day: "SAT", title: "Vault Audit", desc: "Save your top 3 clips to the library" },
+        { day: "SUN", title: "Batch Prep", desc: "Queue next week's viral timestamps" }
+      ];
+
+      const CHALLENGES = [
+        { id: "c1", title: "7-DAY REELS BLITZ", badge: "+500 XP", desc: "Generate & save at least 1 high-retention clip every day for 7 days." },
+        { id: "c2", title: "95+ VIRAL SCORE CLUB", badge: "ELITE", desc: "Craft a clip rated 95/100 or higher using Intensity 4–5 hook pacing." },
+        { id: "c3", title: "HINGLISH CREATOR WAVE", badge: "TRENDING", desc: "Drop a bilingual EN + हिंदी captioned short built for maximum shares." }
+      ];
+
+      const SECTION_LABELS = {
+        home: "01 / HOME",
+        builder: "02 / BUILDER",
+        library: "03 / HOOKS",
+        planner: "04 / PLANNER",
+        dashboard: "05 / DASHBOARD",
+        community: "06 / COMMUNITY"
+      };
+
+      const SAMPLE_YOUTUBE_URL = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+
+      /* ------------------------------------------------------------------
+         3. PERSISTENT WORKSPACE STATE (ALL STATS START AT 0)
+      ------------------------------------------------------------------ */
+      const STORAGE_KEY = "ai_clipping_os_v2_state";
+      const ACCOUNTS_KEY = "ai_clipping_os_v2_accounts";
+      const defaultState = {
+        creatorName: "You (Creator)",
+        creatorEmail: "",
+        creatorPhone: "",
+        authRole: "creator",
+        isAuthenticated: false,
+        backendUrl: "",
+        backendOnline: false,
+        geminiApiKey: "",
+        useGeminiAi: true,
+        totalGenerated: 0,
+        scoreSum: 0,
+        bilingualUsed: false,
+        savedClips: [],
+        completedDays: [],
+        joinedChallenges: []
+      };
+
+      let appState = loadState();
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch {
+          return { ...defaultState };
+        }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      // Runtime UI state
+      let activeSection = "home";
+      let inputMode = "upload"; // "upload" | "youtube"
+      let selectedFile = null;
+      let selectedFileMeta = null;
+      let selectedRatio = "9:16 Vertical";
+      let selectedCaptionStyle = "en-bold";
+      let selectedIntensity = 4;
+      let clipCount = 3;
+      let clipLengthSec = 15;
+      let ytDurationPreset = 58;
+      let activeBackendKit = "server";
+      let currentGeneratedClips = [];
+      let adminUnlocked = false;
+      let isGenerating = false;
+
+      /* ------------------------------------------------------------------
+         4. HELPERS (TOAST, FORMAT, YOUTUBE ID, CLIPBOARD)
+      ------------------------------------------------------------------ */
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.toggle("error", isError);
+        box.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove("show"), 3000);
+      }
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      }
+
+      function extractYouTubeId(url) {
+        if (!url || typeof url !== "string") return null;
+        const trimmed = url.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+        const m = trimmed.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch {}
+        ta.remove();
+      }
+
+      function escapeAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function getAspectClass(ratio) {
+        if (ratio.startsWith("9:16")) return "aspect-9-16";
+        if (ratio.startsWith("1:1")) return "aspect-1-1";
+        if (ratio.startsWith("4:5")) return "aspect-4-5";
+        return "aspect-16-9";
+      }
+
+      // YouTube Error 153 Guard: embeds require a real http(s) origin + Referer header
+      function hasValidHttpOrigin() {
+        try {
+          if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return false;
+          if (!window.location.origin || window.location.origin === "null") return false;
+          if (window.self !== window.top) return false;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function buildYouTubeWatchUrl(videoId, start) {
+        const sec = Math.max(1, Math.floor(Number(start) || 1));
+        return `https://www.youtube.com/watch?v=${videoId}&t=${sec}s`;
+      }
+
+      function buildYouTubeEmbedUrl(videoId, start, end, bustCache = false, autoplay = false) {
+        const params = new URLSearchParams({
+          start: String(Math.max(0, Math.floor(start || 0))),
+          end: String(Math.max(1, Math.floor(end || 10))),
+          rel: "0",
+          playsinline: "1",
+          enablejsapi: "1"
+        });
+        if (autoplay) {
+          params.set("autoplay", "1");
+        }
+        if (hasValidHttpOrigin()) {
+          params.set("origin", window.location.origin);
+        }
+        if (bustCache) {
+          params.set("cb", String(Date.now()));
+        }
+        return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+      }
+
+      /* ------------------------------------------------------------------
+         5. NAVIGATION, 3-LINE CIRCULAR-REVEAL MENU & STAGE TRANSITIONS
+      ------------------------------------------------------------------ */
+      const menuBtn = document.getElementById("menuBtn");
+      const navOverlay = document.getElementById("navOverlay");
+      const activeBadge = document.getElementById("activeBadge");
+
+      function setMenuOpen(open) {
+        menuBtn.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        navOverlay.classList.toggle("open", open);
+      }
+
+      menuBtn.addEventListener("click", () => {
+        setMenuOpen(!navOverlay.classList.contains("open"));
+      });
+
+      function goToSection(targetId) {
+        setMenuOpen(false);
+        if (!targetId || targetId === activeSection) return;
+
+        const prevEl = document.getElementById(activeSection);
+        const nextEl = document.getElementById(targetId);
+        if (!nextEl) return;
+
+        if (prevEl) {
+          prevEl.classList.remove("active");
+          prevEl.classList.add("exit");
+          setTimeout(() => prevEl.classList.remove("exit"), 620);
+        }
+
+        nextEl.classList.remove("exit");
+        nextEl.classList.add("active");
+        nextEl.scrollTop = 0;
+
+        activeSection = targetId;
+        activeBadge.textContent = SECTION_LABELS[targetId] || targetId.toUpperCase();
+
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          link.classList.toggle("active-link", link.dataset.target === targetId);
+        });
+      }
+
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          goToSection(link.dataset.target);
+        });
+      });
+
+      document.querySelectorAll("[data-go]").forEach((el) => {
+        el.addEventListener("click", () => goToSection(el.dataset.go));
+      });
+
+      /* ------------------------------------------------------------------
+         6. MODALS, CREATOR PROFILE & STEALTH OWNER ADMIN UNLOCK
+      ------------------------------------------------------------------ */
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          setMenuOpen(false);
+          closeModal("engineModal");
+          closeModal("authModal");
+        }
+        // Secret Owner Unlock #1: Ctrl + Shift + A
+        if (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+          adminUnlocked = !adminUnlocked;
+          applyAdminUI();
+          showToast(adminUnlocked ? "🛡️ Owner Admin Controls Unlocked" : "Admin Controls Locked");
+        }
+      });
+
+      function applyAdminUI() {
+        document.getElementById("adminOnlyBadge").classList.toggle("visible", adminUnlocked);
+        document.getElementById("adminControlsBox").classList.toggle("hidden", !adminUnlocked);
+        const gateAdminShortcut = document.getElementById("gateAdminShortcutBtn");
+        const gateTabAdmin = document.getElementById("gateTabAdmin");
+        const gateTabBar = document.getElementById("gateTabBar");
+        if (gateAdminShortcut) gateAdminShortcut.classList.toggle("admin-hidden-control", !adminUnlocked);
+        if (gateTabAdmin) gateTabAdmin.classList.toggle("admin-hidden-control", !adminUnlocked);
+        if (gateTabBar) gateTabBar.classList.toggle("two-col", !adminUnlocked);
+        if (!adminUnlocked && gateTabAdmin && gateTabAdmin.classList.contains("active")) {
+          switchGateTab("login");
+        }
+      }
+
+      // Sync session from external index.html (URL params or shared localStorage)
+      function syncExternalAuthSession() {
+        try {
+          const qp = new URLSearchParams(window.location.search);
+          if (qp.get("admin") === "1" || qp.get("access") === "owner") {
+            adminUnlocked = true;
+            appState.authRole = "admin";
+          }
+          const urlUser = qp.get("user") || qp.get("name");
+          const urlEmail = qp.get("email");
+          if (urlUser) {
+            appState.creatorName = urlUser.trim();
+            appState.isAuthenticated = true;
+          }
+          if (urlEmail) {
+            appState.creatorEmail = urlEmail.trim();
+          }
+          const extSessionRaw =
+            localStorage.getItem("ai_clipping_os_session") ||
+            localStorage.getItem("clipping_os_user");
+          if (extSessionRaw) {
+            const ext = JSON.parse(extSessionRaw);
+            if (ext && (ext.full_name || ext.name || ext.creatorName)) {
+              appState.creatorName = ext.full_name || ext.name || ext.creatorName;
+              appState.creatorEmail = ext.email || appState.creatorEmail;
+              appState.isAuthenticated = true;
+              if (ext.role === "admin" || ext.isAdmin) {
+                adminUnlocked = true;
+                appState.authRole = "admin";
+              }
+            }
+          }
+          saveState();
+        } catch {}
+      }
+      syncExternalAuthSession();
+      if (appState.authRole === "admin") adminUnlocked = true;
+      applyAdminUI();
+
+      /* ------------------------------------------------------------------
+         6B. INTEGRATED STAGE 1 WELCOME & STAGE 2 SIGN-IN / JOIN FREE GATE
+      ------------------------------------------------------------------ */
+      const welcomeGateOverlay = document.getElementById("welcomeGateOverlay");
+      const authGateOverlay = document.getElementById("authGateOverlay");
+      const gateAlert = document.getElementById("gateAlert");
+      let welcomeInterval = null;
+
+      function getTimeGreeting() {
+        const hr = new Date().getHours();
+        if (hr < 12) return "Good morning";
+        if (hr < 17) return "Good afternoon";
+        return "Good evening";
+      }
+
+      function showGateAlert(msg, isSuccess = false) {
+        gateAlert.textContent = msg;
+        gateAlert.classList.toggle("success", isSuccess);
+        gateAlert.classList.remove("hidden");
+      }
+
+      function hideGateAlert() {
+        gateAlert.classList.add("hidden");
+      }
+
+      function enterStudioWorkspace(welcomeMsg) {
+        clearInterval(welcomeInterval);
+        welcomeGateOverlay.classList.add("gate-hidden");
+        authGateOverlay.classList.add("gate-hidden");
+        saveState();
+        try {
+          localStorage.setItem("ai_clipping_os_session", JSON.stringify({
+            name: appState.creatorName,
+            email: appState.creatorEmail,
+            role: adminUnlocked ? "admin" : "creator"
+          }));
+        } catch {}
+        applyAdminUI();
+        refreshAllTelemetry();
+        if (welcomeMsg) showToast(welcomeMsg);
+      }
+
+      function playWelcomeGreeting(autoOpenAuth = true) {
+        clearInterval(welcomeInterval);
+        const greet = getTimeGreeting();
+        const firstName = appState.creatorName && appState.creatorName !== "You (Creator)"
+          ? `, ${appState.creatorName.split(" ")[0]}`
+          : "";
+        document.getElementById("welcomeKicker").textContent = greet.toUpperCase();
+        document.getElementById("welcomeHeadline").innerHTML =
+          `${greet}${escapeAttr(firstName)}.<br /><span class="c-lime">Made for the way you tell stories.</span>`;
+
+        const bar = document.getElementById("welcomeProgressBar");
+        bar.style.width = "0%";
+        authGateOverlay.classList.add("gate-hidden");
+        welcomeGateOverlay.classList.remove("gate-hidden");
+
+        let pct = 0;
+        welcomeInterval = setInterval(() => {
+          pct += 4;
+          bar.style.width = `${Math.min(100, pct)}%`;
+          if (pct >= 100) {
+            clearInterval(welcomeInterval);
+            welcomeGateOverlay.classList.add("gate-hidden");
+            if (autoOpenAuth) {
+              authGateOverlay.classList.remove("gate-hidden");
+            }
+          }
+        }, 80);
+      }
+
+      function switchGateTab(tab) {
+        hideGateAlert();
+        const isLogin = tab === "login";
+        const isReg = tab === "register";
+        const isAdmin = tab === "admin" && adminUnlocked;
+
+        document.getElementById("gateTabLogin").classList.toggle("active", isLogin);
+        document.getElementById("gateTabRegister").classList.toggle("active", isReg);
+        document.getElementById("gateTabAdmin").classList.toggle("active", isAdmin);
+
+        document.getElementById("gateLoginForm").classList.toggle("hidden", !isLogin);
+        document.getElementById("gateRegisterForm").classList.toggle("hidden", !isReg);
+        document.getElementById("gateAdminForm").classList.toggle("hidden", !isAdmin);
+
+        const heading = document.getElementById("gateHeading");
+        const sub = document.getElementById("gateSubheading");
+        if (isLogin) {
+          heading.textContent = "GOOD TO SEE YOU AGAIN";
+          sub.textContent = "Sign in with your email or phone number to sync your creator name, streak, and vault.";
+        } else if (isReg) {
+          heading.textContent = "JOIN AI CLIPPING OS FREE";
+          sub.textContent = "Create your creator studio profile in seconds — phone number is completely optional.";
+        } else {
+          heading.textContent = "OWNER ADMIN SPACE";
+          sub.textContent = "Unlock elevated studio diagnostics, workspace resets, and backend controls.";
+        }
+      }
+
+      document.getElementById("skipWelcomeBtn").addEventListener("click", () => {
+        clearInterval(welcomeInterval);
+        welcomeGateOverlay.classList.add("gate-hidden");
+        if (appState.isAuthenticated) {
+          enterStudioWorkspace(`Welcome back, ${appState.creatorName}! ⚡`);
+        } else {
+          authGateOverlay.classList.remove("gate-hidden");
+        }
+      });
+
+      document.getElementById("gateReplayWelcomeBtn").addEventListener("click", () => playWelcomeGreeting(true));
+      document.getElementById("gateSkipToStudioBtn").addEventListener("click", () => {
+        appState.isAuthenticated = true;
+        enterStudioWorkspace("Entered Studio Workspace ⚡");
+      });
+      document.getElementById("gateTabLogin").addEventListener("click", () => switchGateTab("login"));
+      document.getElementById("gateTabRegister").addEventListener("click", () => switchGateTab("register"));
+      document.getElementById("gateTabAdmin").addEventListener("click", () => switchGateTab("admin"));
+      document.getElementById("gateAdminShortcutBtn").addEventListener("click", () => switchGateTab("admin"));
+      document.getElementById("gateSwitchToReg").addEventListener("click", () => switchGateTab("register"));
+      document.getElementById("gateSwitchToLogin").addEventListener("click", () => switchGateTab("login"));
+
+      // Stealth Admin 5-tap trigger on Gate Brand Header too
+      let gateTapCount = 0;
+      let gateTapTimer = null;
+      document.getElementById("gateBrandTrigger").addEventListener("click", () => {
+        gateTapCount += 1;
+        clearTimeout(gateTapTimer);
+        gateTapTimer = setTimeout(() => { gateTapCount = 0; }, 1600);
+        if (gateTapCount >= 5) {
+          gateTapCount = 0;
+          adminUnlocked = true;
+          applyAdminUI();
+          showToast("🛡️ Owner Admin Controls Unlocked");
+        }
+      });
+
+      // Smart Detect Email / Phone on Sign In
+      let loginIdMode = "auto";
+      const gateLoginIdentifier = document.getElementById("gateLoginIdentifier");
+      const gateDetectBadge = document.getElementById("gateDetectBadge");
+
+      document.querySelectorAll("#gateIdModeGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loginIdMode = btn.dataset.idmode;
+          document.querySelectorAll("#gateIdModeGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+          if (loginIdMode === "email") {
+            document.getElementById("gateLoginLabel").textContent = "Email Address";
+            gateLoginIdentifier.placeholder = "you@example.com";
+            gateDetectBadge.textContent = "EMAIL";
+          } else if (loginIdMode === "phone") {
+            document.getElementById("gateLoginLabel").textContent = "Phone Number";
+            gateLoginIdentifier.placeholder = "+91 98765 43210";
+            gateDetectBadge.textContent = "PHONE";
+          } else {
+            document.getElementById("gateLoginLabel").textContent = "Email or Phone Number";
+            gateLoginIdentifier.placeholder = "you@example.com or +91 98765 43210";
+            gateDetectBadge.textContent = "SMART";
+          }
+        });
+      });
+
+      gateLoginIdentifier.addEventListener("input", () => {
+        if (loginIdMode !== "auto") return;
+        const val = gateLoginIdentifier.value.trim();
+        if (val.includes("@")) gateDetectBadge.textContent = "EMAIL";
+        else if (/^[+\d\s()-]{6,}$/.test(val)) gateDetectBadge.textContent = "PHONE";
+        else gateDetectBadge.textContent = "SMART";
+      });
+
+      // Password show/hide toggles
+      document.querySelectorAll(".pw-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById(btn.dataset.pwtarget);
+          if (!inp) return;
+          const isPw = inp.type === "password";
+          inp.type = isPw ? "text" : "password";
+          btn.textContent = isPw ? "Hide" : "Show";
+        });
+      });
+
+      // Live Password Strength Meter on Join Free
+      document.getElementById("gateRegPassword").addEventListener("input", (e) => {
+        const pw = e.target.value || "";
+        let score = 0;
+        if (pw.length >= 8) score += 35;
+        if (/[A-Z]/.test(pw)) score += 25;
+        if (/[0-9]/.test(pw)) score += 20;
+        if (/[^A-Za-z0-9]/.test(pw)) score += 20;
+        const bar = document.getElementById("gateStrengthBar");
+        const hint = document.getElementById("gateStrengthHint");
+        bar.style.width = `${score}%`;
+        bar.style.background = score >= 80 ? "#D4FF00" : score >= 50 ? "#00F0FF" : "#FF2A85";
+        hint.textContent = score >= 80 ? "Strong creator password ✓" : score >= 50 ? "Good — add a symbol or number to make it stronger." : "Pick at least 8 characters — mix in a capital letter and a number.";
+      });
+
+      // Local Creator Accounts Store
+      function getSavedAccounts() {
+        try {
+          return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+        } catch {
+          return [];
+        }
+      }
+      function saveAccount(acc) {
+        const list = getSavedAccounts().filter((a) => a.email !== acc.email);
+        list.push(acc);
+        try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch {}
+      }
+
+      // Sign In Submit
+      document.getElementById("gateLoginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        hideGateAlert();
+        const identifier = gateLoginIdentifier.value.trim();
+        const pw = document.getElementById("gateLoginPassword").value;
+        if (!identifier || !pw) {
+          showGateAlert("Please enter your email or phone number and password.");
+          return;
+        }
+        const accounts = getSavedAccounts();
+        const match = accounts.find((a) =>
+          (a.email && a.email.toLowerCase() === identifier.toLowerCase()) ||
+          (a.phone && a.phone.replace(/\s+/g, "") === identifier.replace(/\s+/g, ""))
+        );
+        if (match && match.password !== pw) {
+          showGateAlert("Incorrect password for this account. Please try again.");
+          return;
+        }
+        const derivedName = match?.name || (identifier.includes("@") ? identifier.split("@")[0] : identifier);
+        appState.creatorName = derivedName;
+        appState.creatorEmail = match?.email || (identifier.includes("@") ? identifier : appState.creatorEmail);
+        appState.creatorPhone = match?.phone || (!identifier.includes("@") ? identifier : appState.creatorPhone);
+        appState.isAuthenticated = true;
+        enterStudioWorkspace(`Welcome back, ${appState.creatorName}! ⚡`);
+      });
+
+      // Join Free Submit
+      document.getElementById("gateRegisterForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        hideGateAlert();
+        const name = document.getElementById("gateRegName").value.trim();
+        const email = document.getElementById("gateRegEmail").value.trim();
+        const phone = document.getElementById("gateRegPhone").value.trim();
+        const pw = document.getElementById("gateRegPassword").value;
+        const confirmPw = document.getElementById("gateRegConfirm").value;
+
+        if (!name || !email || !email.includes("@")) {
+          showGateAlert("Please enter your name and a valid email address.");
+          return;
+        }
+        if (pw.length < 8) {
+          showGateAlert("Password must be at least 8 characters long.");
+          return;
+        }
+        if (pw !== confirmPw) {
+          showGateAlert("Passwords do not match. Please type them again.");
+          return;
+        }
+        saveAccount({ name, email, phone, password: pw });
+        appState.creatorName = name;
+        appState.creatorEmail = email;
+        appState.creatorPhone = phone;
+        appState.isAuthenticated = true;
+        enterStudioWorkspace(`Account created! Welcome to Studio, ${name} ⚡`);
+      });
+
+      // Admin Auto-Fill & Submit
+      document.getElementById("gateFillAdminBtn").addEventListener("click", () => {
+        document.getElementById("gateAdminId").value = "admin@clippingos.io";
+        document.getElementById("gateAdminPw").value = "OwnerStudio#2026";
+        document.getElementById("gateAdminKey").value = "LUX-ADMIN-01";
+        showGateAlert("Owner demo credentials auto-filled.", true);
+      });
+
+      document.getElementById("gateAdminForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        hideGateAlert();
+        const id = document.getElementById("gateAdminId").value.trim();
+        const pw = document.getElementById("gateAdminPw").value;
+        const key = document.getElementById("gateAdminKey").value.trim();
+        if (!id || !pw || !key) {
+          showGateAlert("Please complete all Owner Admin fields (or tap Auto-Fill).");
+          return;
+        }
+        adminUnlocked = true;
+        appState.authRole = "admin";
+        appState.creatorName = "Whiskey (Owner Admin)";
+        appState.creatorEmail = id;
+        appState.isAuthenticated = true;
+        enterStudioWorkspace("🛡️ Admin Studio Unlocked — Full Owner Access Active");
+      });
+
+      // Profile Modal Replay Welcome & Sign Out triggers
+      document.getElementById("profileReplayWelcomeBtn").addEventListener("click", () => {
+        closeModal("authModal");
+        playWelcomeGreeting(false);
+      });
+      document.getElementById("profileSwitchAccountBtn").addEventListener("click", () => {
+        closeModal("authModal");
+        appState.isAuthenticated = false;
+        saveState();
+        switchGateTab("login");
+        authGateOverlay.classList.remove("gate-hidden");
+      });
+
+      // Profile Modal Controls
+      const profileNameInput = document.getElementById("profileNameInput");
+      const profileEmailInput = document.getElementById("profileEmailInput");
+
+      document.getElementById("openAuthModalBtn").addEventListener("click", () => {
+        profileNameInput.value = appState.creatorName === "You (Creator)" ? "" : (appState.creatorName || "");
+        profileEmailInput.value = appState.creatorEmail || "";
+        applyAdminUI();
+        openModal("authModal");
+      });
+
+      document.getElementById("saveProfileBtn").addEventListener("click", () => {
+        const name = profileNameInput.value.trim() || "You (Creator)";
+        const email = profileEmailInput.value.trim();
+        appState.creatorName = name;
+        appState.creatorEmail = email;
+        saveState();
+        refreshAllTelemetry();
+        closeModal("authModal");
+        showToast(`Saved profile for ${name}!`);
+      });
+
+      document.getElementById("adminResetStatsBtn").addEventListener("click", () => {
+        appState.totalGenerated = 0;
+        appState.scoreSum = 0;
+        appState.bilingualUsed = false;
+        appState.savedClips = [];
+        appState.completedDays = [];
+        appState.joinedChallenges = [];
+        currentGeneratedClips = [];
+        saveState();
+        renderPlanner();
+        renderGeneratedClips([]);
+        refreshAllTelemetry();
+        closeModal("authModal");
+        showToast("All workspace stats reset to 0.");
+      });
+
+      /* ------------------------------------------------------------------
+         7. CLOUD VIDEO ENGINE CONNECTION & BACKEND SETUP KIT
+      ------------------------------------------------------------------ */
+      const backendUrlInput = document.getElementById("backendUrlInput");
+      const backendStatusText = document.getElementById("backendStatusText");
+      const backendCodePreview = document.getElementById("backendCodePreview");
+
+      function updateEngineIndicators() {
+        const dot = document.getElementById("navEngineDot");
+        const navText = document.getElementById("navEngineText");
+        const dashSummary = document.getElementById("dashEngineSummary");
+        const hasUrl = Boolean((appState.backendUrl || "").trim());
+
+        if (hasUrl && appState.backendOnline) {
+          dot.classList.add("cloud");
+          navText.textContent = "CLOUD FFMPEG";
+          backendStatusText.textContent = `Status: Online & Connected (${appState.backendUrl})`;
+          dashSummary.textContent = `Connected to Cloud FFmpeg Backend (${appState.backendUrl}). Uploaded MP4s render into native H.264 .mp4 files with automatic Browser Engine fallback.`;
+        } else if (hasUrl) {
+          dot.classList.remove("cloud");
+          navText.textContent = "HYBRID ENGINE";
+          backendStatusText.textContent = `Status: Saved URL (${appState.backendUrl}) — Auto-falls back to Browser Engine if sleeping`;
+          dashSummary.textContent = `Backend URL saved (${appState.backendUrl}). Click Configure to wake/test your server, or cut immediately with the Built-in Browser Engine.`;
+        } else {
+          dot.classList.remove("cloud");
+          navText.textContent = "BROWSER ENGINE";
+          backendStatusText.textContent = "Status: Built-in Browser Engine Active (Zero Server Needed)";
+          dashSummary.textContent = "Running in Built-in Browser Engine mode (works anywhere with zero server). Connect Render or Google Cloud Run anytime for server-side FFmpeg H.264 MP4 encoding.";
+        }
+      }
+
+      function renderBackendKit() {
+        backendCodePreview.textContent = BACKEND_FILES[activeBackendKit] || BACKEND_FILES.server;
+        document.querySelectorAll("#backendKitTabs button").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.kit === activeBackendKit);
+        });
+      }
+
+      function openEngineSettings() {
+        backendUrlInput.value = appState.backendUrl || "";
+        const gemInput = document.getElementById("geminiApiKeyInput");
+        if (gemInput) gemInput.value = appState.geminiApiKey || "";
+        renderBackendKit();
+        updateEngineIndicators();
+        openModal("engineModal");
+      }
+
+      document.getElementById("saveGeminiKeyBtn").addEventListener("click", () => {
+        const val = (document.getElementById("geminiApiKeyInput").value || "").trim();
+        appState.geminiApiKey = val;
+        saveState();
+        showToast(val ? "✨ Saved custom Gemini API Key!" : "Cleared custom key — using default runtime Gemini AI.");
+      });
+
+      const geminiAiToggleBtn = document.getElementById("geminiAiToggleBtn");
+      function syncGeminiToggleUI() {
+        geminiAiToggleBtn.classList.toggle("off", !appState.useGeminiAi);
+        geminiAiToggleBtn.textContent = appState.useGeminiAi ? "✨ GEMINI AI: ON" : "⚡ LOCAL ENGINE";
+      }
+      geminiAiToggleBtn.addEventListener("click", () => {
+        appState.useGeminiAi = !appState.useGeminiAi;
+        saveState();
+        syncGeminiToggleUI();
+        showToast(appState.useGeminiAi ? "✨ Gemini AI Script & Hook Analyzer Enabled" : "Switched to Instant Local Scoring");
+      });
+      syncGeminiToggleUI();
+
+      // Open Engine Modal triggers (Navbar, Dashboard, Bottom Dock)
+      document.getElementById("openEngineModalBtn").addEventListener("click", openEngineSettings);
+      document.getElementById("dashOpenEngineBtn").addEventListener("click", openEngineSettings);
+      document.getElementById("dockEngineBtn").addEventListener("click", openEngineSettings);
+
+      // Stealth Owner Unlock #2: 5 rapid taps on Navbar "AI CLIPPING OS"
+      let navBrandTapCount = 0;
+      let navBrandTapTimer = null;
+      document.getElementById("brandTrigger").addEventListener("click", () => {
+        navBrandTapCount += 1;
+        clearTimeout(navBrandTapTimer);
+        navBrandTapTimer = setTimeout(() => { navBrandTapCount = 0; }, 1600);
+        if (navBrandTapCount >= 5) {
+          navBrandTapCount = 0;
+          adminUnlocked = true;
+          applyAdminUI();
+          showToast("🛡️ Owner Admin Controls Unlocked");
+        }
+      });
+
+      // Backend Setup Kit Tabs & Copy Button
+      document.querySelectorAll("#backendKitTabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeBackendKit = btn.dataset.kit;
+          renderBackendKit();
+        });
+      });
+
+      document.getElementById("copyBackendCodeBtn").addEventListener("click", () => {
+        const code = BACKEND_FILES[activeBackendKit] || "";
+        copyTextSafe(code);
+        showToast(`Copied ${activeBackendKit === "server" ? "server.js" : activeBackendKit === "docker" ? "Dockerfile" : "package.json"}!`);
+      });
+
+      // Test & Save Cloud FFmpeg Backend URL
+      document.getElementById("testBackendBtn").addEventListener("click", async () => {
+        const clean = (backendUrlInput.value || "").trim().replace(/\/+$/, "");
+        appState.backendUrl = clean;
+        if (!clean) {
+          appState.backendOnline = false;
+          saveState();
+          updateEngineIndicators();
+          showToast("Cleared backend URL — using Built-in Browser Engine.");
+          return;
+        }
+
+        backendStatusText.textContent = "Status: Pinging server (may take a few seconds if waking up)...";
+        try {
+          let res = await fetch(`${clean}/`);
+          if (!res.ok) res = await fetch(`${clean}/health`);
+          if (res.ok) {
+            appState.backendOnline = true;
+            saveState();
+            updateEngineIndicators();
+            showToast("☁️ Cloud FFmpeg Engine is Online!");
+          } else {
+            throw new Error(`HTTP ${res.status}`);
+          }
+        } catch {
+          appState.backendOnline = false;
+          saveState();
+          updateEngineIndicators();
+          showToast("Saved URL — server sleeping/unreachable right now (Browser Engine ready).", true);
+        }
+      });
+
+      /* ------------------------------------------------------------------
+         8. BUILDER CONTROLS (MODE A: MP4 UPLOAD / MODE B: YOUTUBE)
+      ------------------------------------------------------------------ */
+      const modeUploadBtn = document.getElementById("modeUploadBtn");
+      const modeYoutubeBtn = document.getElementById("modeYoutubeBtn");
+      const uploadControlCard = document.getElementById("uploadControlCard");
+      const youtubeControlCard = document.getElementById("youtubeControlCard");
+      const generateClipsBtn = document.getElementById("generateClipsBtn");
+
+      function setInputMode(mode) {
+        inputMode = mode;
+        const isUpload = mode === "upload";
+        modeUploadBtn.classList.toggle("active", isUpload);
+        modeYoutubeBtn.classList.toggle("active", !isUpload);
+        uploadControlCard.classList.toggle("hidden", !isUpload);
+        youtubeControlCard.classList.toggle("hidden", isUpload);
+        generateClipsBtn.textContent = isUpload ? "⚡ GENERATE REAL MP4 CLIPS" : "⚡ FIND VIRAL YOUTUBE TIMESTAMPS";
+        document.getElementById("outputPanelTitle").textContent = isUpload ? "EXPORTED MP4 CLIPS" : "OFFICIAL YOUTUBE TIMESTAMPED CLIPS";
+      }
+
+      modeUploadBtn.addEventListener("click", () => setInputMode("upload"));
+      modeYoutubeBtn.addEventListener("click", () => setInputMode("youtube"));
+
+      // MP4 File Input & Drag/Drop
+      const videoFileInput = document.getElementById("videoFileInput");
+      const mp4Dropzone = document.getElementById("mp4Dropzone");
+      const mp4LoadedBox = document.getElementById("mp4LoadedBox");
+
+      mp4Dropzone.addEventListener("click", () => videoFileInput.click());
+      mp4Dropzone.addEventListener("dragover", (e) => { e.preventDefault(); mp4Dropzone.classList.add("dragover"); });
+      mp4Dropzone.addEventListener("dragleave", () => mp4Dropzone.classList.remove("dragover"));
+      mp4Dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        mp4Dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleVideoFileSelected(e.dataTransfer.files[0]);
+      });
+      videoFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleVideoFileSelected(e.target.files[0]);
+      });
+
+      function handleVideoFileSelected(file) {
+        if (!/\.(mp4|mov|webm)$/i.test(file.name) && !file.type.startsWith("video/")) {
+          showToast("Please select a valid .mp4, .mov, or .webm file.", true);
+          return;
+        }
+        const tempUrl = URL.createObjectURL(file);
+        const tempVid = document.createElement("video");
+        tempVid.preload = "metadata";
+        tempVid.src = tempUrl;
+
+        tempVid.onloadedmetadata = () => {
+          const dur = Math.floor(tempVid.duration || 0);
+          URL.revokeObjectURL(tempUrl);
+          if (dur < 2) {
+            showToast("Video is too short or unreadable.", true);
+            return;
+          }
+          selectedFile = file;
+          selectedFileMeta = {
+            name: file.name,
+            sizeMB: (file.size / (1024 * 1024)).toFixed(2),
+            durationSec: dur,
+            durationFormatted: formatDuration(dur)
+          };
+          document.getElementById("mp4FileName").textContent = selectedFileMeta.name;
+          document.getElementById("mp4FileSize").textContent = `${selectedFileMeta.sizeMB} MB`;
+          document.getElementById("mp4FileDuration").textContent = `⏱ ${selectedFileMeta.durationFormatted}`;
+          mp4Dropzone.classList.add("hidden");
+          mp4LoadedBox.classList.remove("hidden");
+          showToast(`Loaded ${file.name} (${selectedFileMeta.durationFormatted})`);
+        };
+        tempVid.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          showToast("Could not decode video metadata.", true);
+        };
+      }
+
+      document.getElementById("clearMp4Btn").addEventListener("click", () => {
+        selectedFile = null;
+        selectedFileMeta = null;
+        videoFileInput.value = "";
+        mp4LoadedBox.classList.add("hidden");
+        mp4Dropzone.classList.remove("hidden");
+      });
+
+      // YouTube Input Listeners
+      const youtubeUrlInput = document.getElementById("youtubeUrlInput");
+      function syncYoutubeIdBadge() {
+        const vidId = extractYouTubeId(youtubeUrlInput.value);
+        const row = document.getElementById("ytIdDetectedRow");
+        if (vidId) {
+          document.getElementById("ytIdText").textContent = vidId;
+          row.classList.remove("hidden");
+        } else {
+          row.classList.add("hidden");
+        }
+      }
+      youtubeUrlInput.addEventListener("input", syncYoutubeIdBadge);
+      document.getElementById("trySampleYtBtn").addEventListener("click", () => {
+        youtubeUrlInput.value = SAMPLE_YOUTUBE_URL;
+        syncYoutubeIdBadge();
+        showToast("Sample YouTube URL loaded!");
+      });
+
+      document.querySelectorAll("#ytDurationGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          ytDurationPreset = Number(btn.dataset.ytdur) || 58;
+          document.querySelectorAll("#ytDurationGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Caption Style, Ratio, Slider & Intensity Controls
+      document.querySelectorAll("#captionStyleGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCaptionStyle = btn.dataset.caption;
+          document.querySelectorAll("#captionStyleGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      document.querySelectorAll("#ratioGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedRatio = btn.dataset.ratio;
+          document.querySelectorAll("#ratioGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      const clipCountSlider = document.getElementById("clipCountSlider");
+      function updateSliderReadout() {
+        clipCount = Number(clipCountSlider.value);
+        document.getElementById("sliderClipLabel").textContent = `${clipCount} ${clipCount === 1 ? "clip" : "clips"}`;
+        document.getElementById("clipCountReadout").textContent = `${clipCount} CLIPS • ${clipLengthSec}s • INT ${selectedIntensity}`;
+      }
+      clipCountSlider.addEventListener("input", updateSliderReadout);
+
+      document.querySelectorAll("#clipLengthGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          clipLengthSec = Number(btn.dataset.cliplen) || 15;
+          document.querySelectorAll("#clipLengthGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSliderReadout();
+        });
+      });
+
+      document.querySelectorAll("#intensityGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedIntensity = Number(btn.dataset.int);
+          document.querySelectorAll("#intensityGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSliderReadout();
+        });
+      });
+
+      /* ------------------------------------------------------------------
+         9. GEMINI AI HOOK ANALYZER + SMART FALLBACK + DUAL CUTTER ENGINE
+      ------------------------------------------------------------------ */
+      async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+              if (res.status === 429 || res.status >= 500) {
+                throw new Error(`HTTP ${res.status}`);
+              }
+              throw new Error(`Gemini API HTTP ${res.status}`);
+            }
+            return await res.json();
+          } catch (err) {
+            if (attempt === maxRetries) throw err;
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+          }
+        }
+      }
+
+      async function analyzeHooksWithGemini({
+        sourceLabel,
+        totalDuration,
+        count,
+        topicFocus,
+        scriptTranscript,
+        captionStyle,
+        intensity,
+        targetClipLen,
+        isYouTube
+      }) {
+        const safeDur = Math.max(10, Math.floor(totalDuration || 60));
+        const minStart = isYouTube ? 1 : 0;
+        const apiKey = (appState.geminiApiKey || "").trim();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const langInstruction = captionStyle === "hinglish"
+          ? "Write every captionText in energetic Hinglish (Hindi + English mix in Roman script or Hindi keywords, e.g. 'YEH 3 SECOND KA HOOK MISS MAT KARNA 🔥')."
+          : captionStyle === "hormozi"
+            ? "Write every captionText in bold, high-contrast ALL-CAPS viral pop style (6-9 punchy words)."
+            : "Write every captionText as a crisp, high-retention social media hook caption (6-10 words).";
+
+        const userPrompt = `You are a top viral short-form video strategist and retention editor.
+Analyze the following video details and generate ${count} distinct, non-overlapping viral short clip recommendations.
+
+- Source Video: ${sourceLabel}
+- Total Video Duration: ${safeDur} seconds
+- Target Clip Length: ~${targetClipLen} seconds each
+- Topic / Hook Focus: ${topicFocus || "High-energy viral hooks and scroll-stopping takeaways"}
+- Pacing Intensity (1-5): ${intensity}/5
+- Aspect Ratio: ${selectedRatio}
+- Creator Script / Transcript / Key Moments:
+${scriptTranscript ? scriptTranscript.slice(0, 3500) : "(No transcript provided — infer strong hook segments based on the title, topic focus, and duration.)"}
+
+Rules:
+1. Return exactly ${count} objects in a JSON array.
+2. Each object must have: "title", "startSec", "endSec", "viralityScore", "hookReason", "captionText", "hashtags".
+3. "startSec" and "endSec" MUST be integers where ${minStart} <= startSec < endSec <= ${safeDur}, with clip duration between 4 and ${Math.min(35, safeDur)} seconds.
+4. "viralityScore" MUST be an honest, dynamic integer between 78 and 99 reflecting hook strength.
+5. ${langInstruction}
+6. "hashtags" must be an array of 4-6 relevant lowercase hashtags starting with "#".`;
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  title: { type: "STRING" },
+                  startSec: { type: "INTEGER" },
+                  endSec: { type: "INTEGER" },
+                  viralityScore: { type: "INTEGER" },
+                  hookReason: { type: "STRING" },
+                  captionText: { type: "STRING" },
+                  hashtags: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["title", "startSec", "endSec", "viralityScore", "hookReason", "captionText", "hashtags"]
+              }
+            }
+          }
+        };
+
+        const result = await fetchGeminiWithBackoff(apiUrl, payload, 2);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error("Empty Gemini response");
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error("Invalid Gemini JSON");
+
+        return parsed.slice(0, count).map((item, i) => {
+          let start = Math.max(minStart, Math.min(safeDur - 3, Math.floor(Number(item.startSec) || minStart)));
+          let end = Math.max(start + 3, Math.min(safeDur, Math.floor(Number(item.endSec) || start + targetClipLen)));
+          if (end <= start) {
+            start = minStart;
+            end = Math.min(safeDur, start + Math.min(targetClipLen, safeDur - start));
+          }
+          const tags = Array.isArray(item.hashtags)
+            ? item.hashtags.map((t) => (String(t).startsWith("#") ? String(t) : `#${t}`)).slice(0, 6)
+            : [];
+
+          return {
+            id: `clip-${Date.now()}-${i}`,
+            title: String(item.title || `AI Viral Hook #${i + 1}`).slice(0, 72),
+            start,
+            end,
+            startSec: start,
+            endSec: end,
+            viralityScore: Math.min(99, Math.max(78, Math.floor(Number(item.viralityScore) || 91))),
+            hookReason: String(item.hookReason || "Gemini AI identified a high-retention emotional & pacing spike."),
+            captionText: String(item.captionText || "WAIT UNTIL YOU SEE THIS HOOK ⚡"),
+            captionStyle,
+            captionPos: "bottom",
+            topicFocus: topicFocus || "",
+            hashtags: tags,
+            aspectRatio: selectedRatio,
+            aiPowered: true
+          };
+        });
+      }
+
+      function buildSmartSegments(totalDuration, count, topicFocus, captionStyle, intensity, targetClipLen = 15) {
+        const safeDur = Math.max(8, Math.floor(totalDuration || 58));
+        const leadIn = safeDur >= 25 ? Math.min(8, Math.max(3, Math.floor(safeDur * 0.08))) : 1;
+        const usableDur = Math.max(5, safeDur - leadIn);
+        const requestedLen = Math.max(5, Math.min(30, Number(targetClipLen) || 15));
+        const targetLen = Math.min(requestedLen, Math.max(4, usableDur));
+        const span = Math.max(0, usableDur - targetLen);
+        const step = count > 1 ? Math.max(3, Math.floor(span / (count - 1))) : 0;
+        const focusTag = topicFocus ? ` — ${topicFocus.slice(0, 26)}` : "";
+
+        const enCaptions = [
+          "WAIT UNTIL YOU SEE THIS OPENING HOOK... ⚡",
+          "99% OF CREATORS MISS THIS EXACT MOMENT 🔥",
+          "THE CLIMAX THAT CHANGES EVERYTHING 👀",
+          "SAVE THIS BEFORE YOU SCROLL PAST 💡"
+        ];
+        const hiCaptions = [
+          "YEH 3 SECOND KA HOOK MISS MAT KARNA... 🔥",
+          "ASLI GAME YAHAN SE CHANGE HOTA HAI ⚡",
+          "END TAK DEKHO — MIND BLOWING TWIST 👀",
+          "ISKO ABHI SAVE KAR LO — FULL VALUE 💡"
+        ];
+        const hookTitles = [
+          `Opening Pattern Interrupt${focusTag}`,
+          "High-Retention Core Breakdown",
+          "Viral Punchline & Climax",
+          "Loopable Outro Payoff"
+        ];
+        const hookReasons = [
+          "Immediate visual disruption built for 85%+ 3-second thumb-stop retention.",
+          "Dense core value spike ideal for saves, shares, and rewatches.",
+          "Peak emotional/pacing turn engineered to drive comments.",
+          "Clean wrap-up engineered to loop smoothly back into frame 1."
+        ];
+
+        const baseScore = 84 + Math.min(12, intensity * 2);
+        const list = [];
+
+        for (let i = 0; i < count; i++) {
+          const start = Math.min(leadIn + i * step, Math.max(0, safeDur - Math.min(targetLen, safeDur)));
+          const end = Math.min(safeDur, start + targetLen);
+          const score = Math.min(99, baseScore + ((count - i) % 4));
+          const capText = captionStyle === "hinglish"
+            ? hiCaptions[i % hiCaptions.length]
+            : enCaptions[i % enCaptions.length];
+
+          list.push({
+            id: `clip-${Date.now()}-${i}`,
+            title: hookTitles[i % hookTitles.length],
+            start,
+            end: Math.max(start + 2, end),
+            startSec: start,
+            endSec: Math.max(start + 2, end),
+            viralityScore: score,
+            hookReason: hookReasons[i % hookReasons.length],
+            captionText: capText,
+            captionStyle,
+            captionPos: "bottom",
+            topicFocus: topicFocus || "",
+            aspectRatio: selectedRatio
+          });
+        }
+        return list;
+      }
+
+      // Viral Posting Kit: Auto-generate Reels/Shorts description + niche hashtags
+      function buildViralPostCopy(clip) {
+        const aiTags = Array.isArray(clip.hashtags) && clip.hashtags.length ? clip.hashtags : [];
+        const cleanTopicTags = (clip.topicFocus || "")
+          .split(/[^a-zA-Z0-9]+/)
+          .filter((w) => w.length >= 3)
+          .slice(0, 4)
+          .map((w) => `#${w.toLowerCase()}`);
+
+        const baseTags = clip.captionStyle === "hinglish"
+          ? ["#reelsindia", "#hindireels", "#viralshorts", "#desicreator", "#youtubeshorts", "#fyp"]
+          : ["#reels", "#youtubeshorts", "#viralclips", "#contentcreator", "#shortform", "#fyp"];
+
+        const mergedTags = Array.from(new Set([...aiTags, ...cleanTopicTags, ...baseTags])).join(" ");
+        return `${clip.captionText}\n\n🔥 ${clip.title}\n💬 Comment your thoughts & save this clip for later!\n\n${mergedTags}`;
+      }
+
+      // Format seconds to SRT timestamp (HH:MM:SS,mmm)
+      function formatSrtTime(totalSeconds) {
+        const msTotal = Math.max(0, Math.round(totalSeconds * 1000));
+        const hrs = Math.floor(msTotal / 3600000);
+        const mins = Math.floor((msTotal % 3600000) / 60000);
+        const secs = Math.floor((msTotal % 60000) / 1000);
+        const ms = msTotal % 1000;
+        return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+      }
+
+      // Export punchy timed .SRT subtitle file for YouTube Studio, CapCut, or Premiere
+      function downloadSrtFile(clip) {
+        const dur = Math.max(2, (clip.end || 10) - (clip.start || 0));
+        const words = (clip.captionText || clip.title || "Viral Clip").trim().split(/\s+/);
+        const chunkSize = words.length > 6 ? 3 : 2;
+        const blocks = [];
+        for (let i = 0; i < words.length; i += chunkSize) {
+          blocks.push(words.slice(i, i + chunkSize).join(" "));
+        }
+        const safeBlocks = blocks.length ? blocks : [clip.title || "Viral Clip"];
+        const sliceDur = dur / safeBlocks.length;
+
+        const srtContent = safeBlocks.map((line, idx) => {
+          const tStart = formatSrtTime(idx * sliceDur);
+          const tEnd = formatSrtTime((idx + 1) * sliceDur);
+          return `${idx + 1}\n${tStart} --> ${tEnd}\n${line}\n`;
+        }).join("\n");
+
+        const blob = new Blob([srtContent], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const filename = `${(clip.title || "viral_clip").replace(/[^a-z0-9]+/gi, "_").toLowerCase()}.srt`;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(`Downloaded ${filename}!`);
+      }
+
+      // Helper to wrap neon caption text cleanly into 1-2 lines on Canvas
+      function wrapCanvasLines(ctx, text, maxWidth) {
+        const words = String(text || "").trim().split(/\s+/);
+        if (!words.length) return [""];
+        const lines = [];
+        let current = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = `${current} ${words[i]}`;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+            if (lines.length === 1) break;
+          }
+        }
+        lines.push(current);
+        return lines.slice(0, 2);
+      }
+
+      // Built-in Zero-Server Browser Clipper Engine (Web Audio Silent Capture + Custom Length + Top/Center/Bottom Neon Captions)
+      async function cutClipInBrowser(file, clip, aspectRatio, onProgress) {
+        return new Promise((resolve, reject) => {
+          const objUrl = URL.createObjectURL(file);
+          const video = document.createElement("video");
+          video.src = objUrl;
+          video.playsInline = true;
+          video.crossOrigin = "anonymous";
+          let audioCtx = null;
+
+          const cleanupAudio = () => {
+            if (audioCtx) {
+              audioCtx.close().catch(() => {});
+              audioCtx = null;
+            }
+          };
+
+          video.onloadedmetadata = async () => {
+            const vw = video.videoWidth || 1280;
+            const vh = video.videoHeight || 720;
+
+            let outW = 540, outH = 960, sx = 0, sy = 0, sw = vw, sh = vh;
+            if (aspectRatio.startsWith("9:16")) {
+              outW = 540; outH = 960;
+              sw = Math.min(vw, Math.floor((vh * 9) / 16));
+              sx = Math.floor((vw - sw) / 2);
+            } else if (aspectRatio.startsWith("1:1")) {
+              outW = 640; outH = 640;
+              const side = Math.min(vw, vh);
+              sw = side; sh = side;
+              sx = Math.floor((vw - side) / 2);
+              sy = Math.floor((vh - side) / 2);
+            } else if (aspectRatio.startsWith("4:5")) {
+              outW = 576; outH = 720;
+              sw = Math.min(vw, Math.floor((vh * 4) / 5));
+              sx = Math.floor((vw - sw) / 2);
+            } else {
+              outW = 960; outH = 540;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext("2d");
+
+            // Capture canvas video stream + full original audio silently via Web Audio API
+            const stream = canvas.captureStream(30);
+            let hasWebAudio = false;
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                audioCtx = new AudioCtx();
+                if (audioCtx.state === "suspended") {
+                  await audioCtx.resume();
+                }
+                const sourceNode = audioCtx.createMediaElementSource(video);
+                const destNode = audioCtx.createMediaStreamDestination();
+                sourceNode.connect(destNode);
+                // Not connected to audioCtx.destination -> silent background capture with 100% original audio
+                destNode.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+                video.muted = false;
+                video.volume = 1;
+                hasWebAudio = true;
+              }
+            } catch {
+              cleanupAudio();
+            }
+
+            if (!hasWebAudio) {
+              video.muted = true;
+              try {
+                const vidStream = video.captureStream ? video.captureStream() : null;
+                if (vidStream) {
+                  vidStream.getAudioTracks().forEach((track) => stream.addTrack(track));
+                }
+              } catch {}
+            }
+
+            const preferredMimes = [
+              "video/webm;codecs=vp9,opus",
+              "video/webm;codecs=vp8,opus",
+              "video/webm;codecs=vp9",
+              "video/webm"
+            ];
+            const mimeType = preferredMimes.find((t) => MediaRecorder.isTypeSupported(t)) || "video/webm";
+            const recorder = new MediaRecorder(stream, { mimeType });
+            const chunks = [];
+
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+            recorder.onstop = () => {
+              cleanupAudio();
+              URL.revokeObjectURL(objUrl);
+              const blob = new Blob(chunks, { type: "video/webm" });
+              resolve({
+                ...clip,
+                type: "mp4",
+                videoUrl: URL.createObjectURL(blob),
+                browserRendered: true,
+                audioCaptured: hasWebAudio
+              });
+            };
+
+            // Support custom clip lengths up to 35s cleanly in browser capture
+            const maxEnd = Math.min(video.duration || clip.end, clip.start + 35);
+            const effectiveEnd = Math.min(clip.end, maxEnd);
+            const clipDur = Math.max(2, effectiveEnd - clip.start);
+
+            let rafId = null;
+            const draw = () => {
+              if (video.paused || video.ended || video.currentTime >= effectiveEnd) {
+                if (recorder.state === "recording") recorder.stop();
+                video.pause();
+                if (rafId) cancelAnimationFrame(rafId);
+                return;
+              }
+              ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+
+              // Burn-in Bold Neon Caption Overlay (Top / Center / Bottom)
+              const rawCaption = (clip.captionText || "").trim();
+              if (rawCaption) {
+                ctx.save();
+                ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+                const lines = wrapCanvasLines(ctx, rawCaption, outW - 56);
+                const lineH = 24;
+                const boxH = lines.length === 2 ? 68 : 48;
+                const pos = clip.captionPos || "bottom";
+                const boxY = pos === "top"
+                  ? 34
+                  : pos === "center"
+                    ? Math.floor((outH - boxH) / 2)
+                    : outH - boxH - 34;
+
+                ctx.fillStyle = "rgba(10, 10, 13, 0.76)";
+                ctx.fillRect(16, boxY, outW - 32, boxH);
+                ctx.strokeStyle = clip.captionStyle === "hinglish" ? "#00F0FF" : "#D4FF00";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(16, boxY, outW - 32, boxH);
+
+                ctx.fillStyle = clip.captionStyle === "hormozi" ? "#D4FF00" : "#FFFFFF";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                if (lines.length === 1) {
+                  ctx.fillText(lines[0], outW / 2, boxY + boxH / 2);
+                } else {
+                  ctx.fillText(lines[0], outW / 2, boxY + boxH / 2 - lineH / 2);
+                  ctx.fillText(lines[1], outW / 2, boxY + boxH / 2 + lineH / 2);
+                }
+                ctx.restore();
+              }
+
+              if (onProgress) {
+                const pct = Math.min(1, Math.max(0, (video.currentTime - clip.start) / clipDur));
+                onProgress(pct);
+              }
+              rafId = requestAnimationFrame(draw);
+            };
+
+            video.currentTime = Math.max(0, clip.start);
+            video.onseeked = () => {
+              recorder.start();
+              video.play().then(() => draw()).catch((err) => {
+                cleanupAudio();
+                URL.revokeObjectURL(objUrl);
+                reject(err);
+              });
+            };
+          };
+
+          video.onerror = () => {
+            cleanupAudio();
+            URL.revokeObjectURL(objUrl);
+            reject(new Error("Browser could not decode this video."));
+          };
+        });
+      }
+
+      // Progress bar helper
+      function setProgress(visible, text = "", percent = 0) {
+        const box = document.getElementById("renderProgressBox");
+        box.classList.toggle("hidden", !visible);
+        document.getElementById("renderStatusText").textContent = text;
+        document.getElementById("renderPercentText").textContent = `${Math.round(percent)}%`;
+        document.getElementById("renderProgressFill").style.width = `${Math.min(100, Math.max(0, percent))}%`;
+      }
+
+      // Main Generate Action
+      generateClipsBtn.addEventListener("click", async () => {
+        if (isGenerating) return;
+        const topicFocus = document.getElementById("topicFocusInput").value.trim();
+        const scriptTranscript = (document.getElementById("scriptTranscriptInput")?.value || "").trim();
+
+        if (inputMode === "upload") {
+          if (!selectedFile || !selectedFileMeta) {
+            showToast("Please upload an .mp4, .mov, or .webm video first!", true);
+            return;
+          }
+
+          isGenerating = true;
+          generateClipsBtn.disabled = true;
+          document.getElementById("outputEmptyState").classList.add("hidden");
+          document.getElementById("generatedClipsContainer").innerHTML = "";
+          setProgress(true, appState.useGeminiAi ? "1/2 Analyzing script & hooks with Gemini AI..." : "1/2 Scoring viral hook timestamps...", 12);
+
+          try {
+            let plannedClips = null;
+            if (appState.useGeminiAi) {
+              try {
+                plannedClips = await analyzeHooksWithGemini({
+                  sourceLabel: `Uploaded video "${selectedFileMeta.name}" (${selectedFileMeta.durationFormatted})`,
+                  totalDuration: selectedFileMeta.durationSec,
+                  count: clipCount,
+                  topicFocus,
+                  scriptTranscript,
+                  captionStyle: selectedCaptionStyle,
+                  intensity: selectedIntensity,
+                  targetClipLen: clipLengthSec,
+                  isYouTube: false
+                });
+              } catch {
+                plannedClips = null;
+              }
+            }
+            if (!plannedClips) {
+              plannedClips = buildSmartSegments(
+                selectedFileMeta.durationSec,
+                clipCount,
+                topicFocus,
+                selectedCaptionStyle,
+                selectedIntensity,
+                clipLengthSec
+              );
+            }
+
+            let finalClips = null;
+            const cleanBackend = (appState.backendUrl || "").trim().replace(/\/+$/, "");
+
+            // Try Cloud FFmpeg Server first if configured
+            if (cleanBackend) {
+              try {
+                setProgress(true, "2/2 Uploading & cutting real MP4 clips via Cloud FFmpeg...", 45);
+                const fd = new FormData();
+                fd.append("video", selectedFile);
+                fd.append("aspectRatio", selectedRatio);
+                fd.append("clips", JSON.stringify(plannedClips));
+
+                const res = await fetch(`${cleanBackend}/api/upload-clips`, { method: "POST", body: fd });
+                const data = await res.json();
+                if (!res.ok || !Array.isArray(data.clips) || data.clips.length === 0) {
+                  throw new Error(data.error || "Cloud FFmpeg unavailable");
+                }
+                finalClips = data.clips.map((c, idx) => ({
+                  ...plannedClips[idx],
+                  ...c,
+                  type: "mp4",
+                  browserRendered: false
+                }));
+                appState.backendOnline = true;
+                updateEngineIndicators();
+              } catch {
+                showToast("Cloud server sleeping — switching to Built-in Browser Engine!");
+              }
+            }
+
+            // Automatic Built-in Browser Engine Fallback (With Full Web Audio)
+            if (!finalClips) {
+              finalClips = [];
+              for (let i = 0; i < plannedClips.length; i++) {
+                const rendered = await cutClipInBrowser(
+                  selectedFile,
+                  plannedClips[i],
+                  selectedRatio,
+                  (clipPct) => {
+                    const overall = 15 + ((i + clipPct) / plannedClips.length) * 85;
+                    setProgress(true, `2/2 Cutting clip ${i + 1} of ${plannedClips.length} with Web Audio...`, overall);
+                  }
+                );
+                finalClips.push(rendered);
+              }
+            }
+
+            setProgress(false);
+            recordGeneratedClips(finalClips);
+            renderGeneratedClips(finalClips);
+            const aiTag = finalClips.some((c) => c.aiPowered) ? " (Gemini AI Scored)" : "";
+            showToast(`⚡ ${finalClips.length} Real Video Clips Ready${aiTag}!`);
+          } catch (err) {
+            setProgress(false);
+            document.getElementById("outputEmptyState").classList.remove("hidden");
+            showToast(err.message || "Could not cut video clips.", true);
+          } finally {
+            isGenerating = false;
+            generateClipsBtn.disabled = false;
+          }
+        } else {
+          // MODE B: YOUTUBE OFFICIAL TIMESTAMPED PLAYER
+          const ytUrl = youtubeUrlInput.value.trim();
+          const videoId = extractYouTubeId(ytUrl);
+          if (!videoId) {
+            showToast("Please paste a valid YouTube link (or tap Try Sample Link).", true);
+            return;
+          }
+
+          isGenerating = true;
+          generateClipsBtn.disabled = true;
+          document.getElementById("outputEmptyState").classList.add("hidden");
+          setProgress(true, appState.useGeminiAi ? "Fetching metadata & scoring hooks with Gemini AI..." : "Fetching YouTube metadata & scoring viral hooks...", 45);
+
+          try {
+            let videoTitle = "";
+            try {
+              const metaRes = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
+              if (metaRes.ok) {
+                const meta = await metaRes.json();
+                if (meta && meta.title) videoTitle = meta.title;
+              }
+            } catch {}
+
+            let rawSegments = null;
+            if (appState.useGeminiAi) {
+              try {
+                rawSegments = await analyzeHooksWithGemini({
+                  sourceLabel: videoTitle ? `YouTube video "${videoTitle}" (ID: ${videoId})` : `YouTube video ID ${videoId}`,
+                  totalDuration: ytDurationPreset,
+                  count: clipCount,
+                  topicFocus: topicFocus || videoTitle,
+                  scriptTranscript,
+                  captionStyle: selectedCaptionStyle,
+                  intensity: selectedIntensity,
+                  targetClipLen: clipLengthSec,
+                  isYouTube: true
+                });
+              } catch {
+                rawSegments = null;
+              }
+            }
+            if (!rawSegments) {
+              rawSegments = buildSmartSegments(
+                ytDurationPreset,
+                clipCount,
+                topicFocus || videoTitle,
+                selectedCaptionStyle,
+                selectedIntensity,
+                clipLengthSec
+              );
+            }
+
+            const plannedClips = rawSegments.map((seg) => ({
+              ...seg,
+              type: "youtube",
+              videoId,
+              videoTitle
+            }));
+
+            setProgress(false);
+            recordGeneratedClips(plannedClips);
+            renderGeneratedClips(plannedClips);
+            const aiTag = plannedClips.some((c) => c.aiPowered) ? " (Gemini AI Scored)" : "";
+            showToast(`▶ ${plannedClips.length} Timestamped YouTube Clips Ready${aiTag}!`);
+          } finally {
+            isGenerating = false;
+            generateClipsBtn.disabled = false;
+          }
+        }
+      });
+
+      function recordGeneratedClips(clips) {
+        currentGeneratedClips = clips;
+        appState.totalGenerated += clips.length;
+        clips.forEach((c) => {
+          appState.scoreSum += Number(c.viralityScore || 90);
+        });
+        if (selectedCaptionStyle === "hinglish") appState.bilingualUsed = true;
+        saveState();
+        refreshAllTelemetry();
+      }
+
+      /* ------------------------------------------------------------------
+         10. RENDER GENERATED CLIPS + LIVE TRIM/CAPTION EDITOR + POSTING KIT
+      ------------------------------------------------------------------ */
+      function getClipKey(clip) {
+        return clip.type === "mp4" ? clip.id : `${clip.videoId}-${clip.start}-${clip.end}`;
+      }
+      function isClipSaved(clip) {
+        const key = getClipKey(clip);
+        return appState.savedClips.some((c) => getClipKey(c) === key);
+      }
+
+      function renderGeneratedClips(clips) {
+        const container = document.getElementById("generatedClipsContainer");
+        document.getElementById("outputClipCountBadge").textContent = `${clips.length} ${clips.length === 1 ? "CLIP" : "CLIPS"}`;
+        container.innerHTML = "";
+
+        if (!clips.length) {
+          document.getElementById("outputEmptyState").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("outputEmptyState").classList.add("hidden");
+
+        clips.forEach((clip) => {
+          const card = document.createElement("div");
+          card.className = "clip-result-card";
+          const saved = isClipSaved(clip);
+          const aspectCls = getAspectClass(clip.aspectRatio);
+          const canEmbedYouTube = hasValidHttpOrigin();
+          const ytDirectUrl = clip.type === "youtube" ? buildYouTubeWatchUrl(clip.videoId, clip.start) : "";
+          const ytEmbedSrc = clip.type === "youtube" ? buildYouTubeEmbedUrl(clip.videoId, clip.start, clip.end) : "";
+          const maxDurSec = selectedFileMeta ? selectedFileMeta.durationSec : 300;
+          const capPos = clip.captionPos || "bottom";
+
+          const mediaHtml = clip.type === "mp4"
+            ? `<div class="clip-player-shell"><div class="${aspectCls}"><video id="mp4-vid-${clip.id}" src="${clip.videoUrl}" controls playsinline></video></div></div>`
+            : canEmbedYouTube
+              ? `<div class="clip-player-shell"><div class="${aspectCls}" id="yt-slot-${clip.id}"><iframe id="yt-frame-${clip.id}" src="${ytEmbedSrc}" title="${escapeAttr(clip.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>`
+              : `<div class="clip-player-shell"><div class="${aspectCls}" id="yt-slot-${clip.id}"><div class="yt-fallback-poster"><img src="https://i.ytimg.com/vi/${clip.videoId}/hqdefault.jpg" alt="${escapeAttr(clip.title)}" onerror="this.style.display='none'" /><div class="yt-fallback-overlay"><span class="mono-chip lime" data-ts-badge="${clip.id}">⏱ ${formatDuration(clip.start)} – ${formatDuration(clip.end)}</span><div style="font-size:12px;color:#E5E7EB;line-height:1.4;">Tap below to jump straight to <strong>${formatDuration(clip.start)}</strong> on YouTube (inline player unlocks automatically once hosted on Vercel/Netlify).</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"><a href="${ytDirectUrl}" target="_blank" rel="noopener noreferrer" class="mini-btn lime" data-yt-link="${clip.id}" style="text-decoration:none;">▶ Watch at ${formatDuration(clip.start)} on YouTube</a><button type="button" class="mini-btn" data-force-embed="${clip.id}">Try Embed Player</button></div></div></div></div></div>`;
+
+          const editorHtml = clip.type === "mp4"
+            ? `<div class="mp4-editor-box">
+                <div class="mp4-editor-row">
+                  <span class="c-cyan">LIVE TRIM &amp; CAPTION EDITOR</span>
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    <span>POS:</span>
+                    <button type="button" class="pos-pill ${capPos === "top" ? "active" : ""}" data-pos="top">TOP</button>
+                    <button type="button" class="pos-pill ${capPos === "center" ? "active" : ""}" data-pos="center">MID</button>
+                    <button type="button" class="pos-pill ${capPos === "bottom" ? "active" : ""}" data-pos="bottom">BOT</button>
+                  </div>
+                </div>
+                <input type="text" class="caption-edit-input" value="${escapeAttr(clip.captionText)}" data-cap-input="${clip.id}" placeholder="Edit EN / हिंदी burned-in caption..." />
+                <div class="mp4-editor-row">
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <label>Start <input type="number" min="0" max="${Math.max(0, maxDurSec - 2)}" step="1" value="${clip.start}" class="ts-num-input" data-mp4-start="${clip.id}" />s</label>
+                    <label>End <input type="number" min="2" max="${maxDurSec}" step="1" value="${clip.end}" class="ts-num-input" data-mp4-end="${clip.id}" />s</label>
+                  </div>
+                  <button type="button" class="mini-btn cyan" data-recut="${clip.id}">⚡ Re-Cut Single Clip</button>
+                </div>
+              </div>`
+            : `<div class="ts-edit-bar">
+                <span class="c-cyan">ADJUST CLIP TIME (SEC):</span>
+                <label>Start <input type="number" min="1" step="1" value="${clip.start}" class="ts-num-input" data-start-input="${clip.id}" />s</label>
+                <label>End <input type="number" min="2" step="1" value="${clip.end}" class="ts-num-input" data-end-input="${clip.id}" />s</label>
+              </div>
+              <div class="caption-preview-strip">
+                <strong class="c-cyan" style="font-family:var(--font-mono);font-size:10.5px;">CAPTION:</strong> ${clip.captionText}
+              </div>`;
+
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div>
+                ${clip.videoTitle ? `<div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">Source: ${clip.videoTitle}</div>` : ""}
+                <div style="font-family:var(--font-display);font-size:19px;letter-spacing:0.02em;text-transform:uppercase;">${clip.title}</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${clip.hookReason}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${clip.aiPowered ? `<span class="mono-chip cyan">✨ GEMINI AI</span>` : ""}
+                <span class="mono-chip" data-header-ts="${clip.id}">${formatDuration(clip.start)} – ${formatDuration(clip.end)}</span>
+                <span class="mono-chip lime">${clip.viralityScore}/100</span>
+              </div>
+            </div>
+            ${mediaHtml}
+            ${editorHtml}
+            <div class="clip-actions-row">
+              <span style="font-size:11px;font-family:var(--font-mono);color:var(--text-muted);">
+                ${clip.type === "mp4"
+                  ? (clip.browserRendered ? (clip.audioCaptured ? "⚡ Browser Cut + Full Audio" : "⚡ Browser Engine Cut") : "☁️ Cloud FFmpeg MP4")
+                  : "▶ Official YouTube Player"}
+              </span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="mini-btn" data-copypost="${clip.id}" title="Copy Reels/Shorts Description & Hashtags">📋 Copy Post + Tags</button>
+                <button type="button" class="mini-btn" data-srt="${clip.id}" title="Download .SRT Subtitles">📝 .SRT</button>
+                ${clip.type === "youtube" ? `<a href="${ytDirectUrl}" target="_blank" rel="noopener noreferrer" class="mini-btn cyan" data-yt-link-footer="${clip.id}" style="text-decoration:none;">↗ Open at ${formatDuration(clip.start)}</a>` : ""}
+                ${clip.type === "youtube" ? `<button type="button" class="mini-btn" data-replay="${clip.id}">↺ Replay</button>` : ""}
+                <button type="button" class="mini-btn ${saved ? "saved" : ""}" data-save="${clip.id}">
+                  ${saved ? "★ Saved" : "☆ Save Clip"}
+                </button>
+                ${clip.type === "mp4"
+                  ? `<button type="button" class="mini-btn lime" data-download="${clip.id}">⬇ Export ${clip.browserRendered ? "Video" : "MP4"}</button>`
+                  : `<button type="button" class="mini-btn lime" data-copylink="${clip.id}">🔗 Copy Link</button>`}
+              </div>
+            </div>
+          `;
+
+          // Wire Live Trim, Caption & Placement Editor for MP4 clips
+          if (clip.type === "mp4") {
+            const capInput = card.querySelector(`[data-cap-input="${clip.id}"]`);
+            const mStartInp = card.querySelector(`[data-mp4-start="${clip.id}"]`);
+            const mEndInp = card.querySelector(`[data-mp4-end="${clip.id}"]`);
+            const recutBtn = card.querySelector(`[data-recut="${clip.id}"]`);
+
+            card.querySelectorAll(".pos-pill").forEach((pBtn) => {
+              pBtn.addEventListener("click", () => {
+                clip.captionPos = pBtn.dataset.pos;
+                card.querySelectorAll(".pos-pill").forEach((b) => b.classList.toggle("active", b === pBtn));
+              });
+            });
+
+            if (capInput) {
+              capInput.addEventListener("input", () => {
+                clip.captionText = capInput.value;
+              });
+            }
+
+            if (recutBtn) {
+              recutBtn.addEventListener("click", async () => {
+                if (!selectedFile) {
+                  showToast("Please keep your source MP4 loaded to re-cut.", true);
+                  return;
+                }
+                const newStart = Math.max(0, Math.min(maxDurSec - 2, Math.floor(Number(mStartInp.value) || 0)));
+                const newEnd = Math.max(newStart + 2, Math.min(maxDurSec, Math.floor(Number(mEndInp.value) || newStart + 10)));
+                clip.start = newStart;
+                clip.end = newEnd;
+                clip.startSec = newStart;
+                clip.endSec = newEnd;
+                clip.captionText = capInput ? capInput.value : clip.captionText;
+
+                recutBtn.disabled = true;
+                recutBtn.textContent = "⏳ Re-Cutting...";
+                try {
+                  const updated = await cutClipInBrowser(selectedFile, clip, clip.aspectRatio, (pct) => {
+                    recutBtn.textContent = `⏳ ${Math.round(pct * 100)}%`;
+                  });
+                  clip.videoUrl = updated.videoUrl;
+                  clip.browserRendered = true;
+                  clip.audioCaptured = updated.audioCaptured;
+
+                  const vidEl = document.getElementById(`mp4-vid-${clip.id}`);
+                  if (vidEl) {
+                    vidEl.src = updated.videoUrl;
+                    vidEl.load();
+                  }
+                  const hdrTs = card.querySelector(`[data-header-ts="${clip.id}"]`);
+                  if (hdrTs) hdrTs.textContent = `${formatDuration(newStart)} – ${formatDuration(newEnd)}`;
+                  showToast(`⚡ Re-cut "${clip.title}" (${formatDuration(newStart)}–${formatDuration(newEnd)})!`);
+                } catch (err) {
+                  showToast(err.message || "Could not re-cut this clip.", true);
+                } finally {
+                  recutBtn.disabled = false;
+                  recutBtn.textContent = "⚡ Re-Cut Single Clip";
+                }
+              });
+            }
+          }
+
+          // Wire Viral Posting Kit buttons (Copy Post + Tags & .SRT Subtitles)
+          card.querySelector(`[data-copypost="${clip.id}"]`).addEventListener("click", () => {
+            const postText = buildViralPostCopy(clip);
+            copyTextSafe(postText);
+            showToast("📋 Copied Viral Description & Hashtags!");
+          });
+          card.querySelector(`[data-srt="${clip.id}"]`).addEventListener("click", () => {
+            downloadSrtFile(clip);
+          });
+
+          // Wire real-time Start/End timestamp editor for YouTube clips
+          const startInp = card.querySelector(`[data-start-input="${clip.id}"]`);
+          const endInp = card.querySelector(`[data-end-input="${clip.id}"]`);
+          const syncClipTimestamps = () => {
+            const newStart = Math.max(1, Math.floor(Number(startInp.value) || 1));
+            const newEnd = Math.max(newStart + 2, Math.floor(Number(endInp.value) || newStart + 10));
+            clip.start = newStart;
+            clip.end = newEnd;
+            clip.startSec = newStart;
+            clip.endSec = newEnd;
+            const updatedUrl = buildYouTubeWatchUrl(clip.videoId, newStart);
+            const hdrTs = card.querySelector(`[data-header-ts="${clip.id}"]`);
+            if (hdrTs) hdrTs.textContent = `${formatDuration(newStart)} – ${formatDuration(newEnd)}`;
+            const badgeTs = card.querySelector(`[data-ts-badge="${clip.id}"]`);
+            if (badgeTs) badgeTs.textContent = `⏱ ${formatDuration(newStart)} – ${formatDuration(newEnd)}`;
+            const mainLink = card.querySelector(`[data-yt-link="${clip.id}"]`);
+            if (mainLink) {
+              mainLink.href = updatedUrl;
+              mainLink.textContent = `▶ Watch at ${formatDuration(newStart)} on YouTube`;
+            }
+            const footLink = card.querySelector(`[data-yt-link-footer="${clip.id}"]`);
+            if (footLink) {
+              footLink.href = updatedUrl;
+              footLink.textContent = `↗ Open at ${formatDuration(newStart)}`;
+            }
+            const fr = document.getElementById(`yt-frame-${clip.id}`);
+            if (fr) {
+              fr.src = buildYouTubeEmbedUrl(clip.videoId, newStart, newEnd, true, false);
+            }
+          };
+          if (startInp && endInp) {
+            startInp.addEventListener("change", syncClipTimestamps);
+            endInp.addEventListener("change", syncClipTimestamps);
+          }
+
+          // Wire clip buttons
+          const forceEmbedBtn = card.querySelector("[data-force-embed]");
+          if (forceEmbedBtn) {
+            forceEmbedBtn.addEventListener("click", () => {
+              const slot = document.getElementById(`yt-slot-${clip.id}`);
+              if (slot) {
+                slot.innerHTML = `<iframe id="yt-frame-${clip.id}" src="${buildYouTubeEmbedUrl(clip.videoId, clip.start, clip.end, true, true)}" title="${escapeAttr(clip.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+              }
+            });
+          }
+
+          const replayBtn = card.querySelector("[data-replay]");
+          if (replayBtn) {
+            replayBtn.addEventListener("click", () => {
+              const fr = document.getElementById(`yt-frame-${clip.id}`);
+              if (fr) {
+                fr.src = buildYouTubeEmbedUrl(clip.videoId, clip.start, clip.end, true, true);
+              } else {
+                const slot = document.getElementById(`yt-slot-${clip.id}`);
+                if (slot) {
+                  slot.innerHTML = `<iframe id="yt-frame-${clip.id}" src="${buildYouTubeEmbedUrl(clip.videoId, clip.start, clip.end, true, true)}" title="${escapeAttr(clip.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                }
+              }
+            });
+          }
+
+          card.querySelector("[data-save]").addEventListener("click", () => toggleSaveClip(clip));
+
+          const dlBtn = card.querySelector("[data-download]");
+          if (dlBtn) {
+            dlBtn.addEventListener("click", () => downloadClipFile(clip));
+          }
+
+          const copyBtn = card.querySelector("[data-copylink]");
+          if (copyBtn) {
+            copyBtn.addEventListener("click", () => {
+              const link = buildYouTubeWatchUrl(clip.videoId, clip.start);
+              copyTextSafe(link);
+              showToast(`Copied: ${link}`);
+            });
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      async function downloadClipFile(clip) {
+        if (!clip.videoUrl) return;
+        const ext = clip.browserRendered ? "webm" : "mp4";
+        const filename = `${clip.title.replace(/[^a-z0-9]+/gi, "_").toLowerCase()}.${ext}`;
+        try {
+          const res = await fetch(clip.videoUrl);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`Downloading ${filename}...`);
+        } catch {
+          const a = document.createElement("a");
+          a.href = clip.videoUrl;
+          a.download = filename;
+          a.target = "_blank";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      }
+
+      function toggleSaveClip(clip) {
+        const key = getClipKey(clip);
+        const exists = appState.savedClips.some((c) => getClipKey(c) === key);
+        if (exists) {
+          appState.savedClips = appState.savedClips.filter((c) => getClipKey(c) !== key);
+          showToast("Removed clip from Vault.");
+        } else {
+          // Note: blob URLs are session-scoped; persist metadata cleanly
+          appState.savedClips.unshift({ ...clip, savedAt: Date.now() });
+          showToast("★ Saved Clip to Dashboard Vault!");
+        }
+        saveState();
+        renderGeneratedClips(currentGeneratedClips);
+        refreshAllTelemetry();
+      }
+
+      /* ------------------------------------------------------------------
+         11. SECTION 03: HOOKS & CAPTIONS LIBRARY
+      ------------------------------------------------------------------ */
+      function renderLibrary(filter = "all") {
+        const grid = document.getElementById("libraryGrid");
+        grid.innerHTML = "";
+        const items = filter === "all" ? HOOK_PRESETS : HOOK_PRESETS.filter((p) => p.cat === filter);
+
+        items.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "lib-card";
+          card.innerHTML = `
+            <div>
+              <span class="lib-badge">${item.badge}</span>
+              <div class="lib-card-title">${item.title}</div>
+              <p style="font-size:12.5px;color:var(--text-muted);line-height:1.45;">${item.desc}</p>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border-subtle);">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--neon-lime);">INTENSITY ${item.intensity}/5</span>
+              <span style="font-size:11.5px;font-weight:800;color:#FFFFFF;">USE PRESET →</span>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            document.getElementById("topicFocusInput").value = item.topic;
+            selectedCaptionStyle = item.caption;
+            selectedIntensity = item.intensity;
+            document.querySelectorAll("#captionStyleGroup button").forEach((b) => b.classList.toggle("active", b.dataset.caption === item.caption));
+            document.querySelectorAll("#intensityGroup button").forEach((b) => b.classList.toggle("active", Number(b.dataset.int) === item.intensity));
+            updateSliderReadout();
+            goToSection("builder");
+            showToast(`Loaded "${item.title}" into Studio!`);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll("#libraryFilterGroup button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#libraryFilterGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+          renderLibrary(btn.dataset.filter);
+        });
+      });
+
+      /* ------------------------------------------------------------------
+         12. SECTION 04: WEEKLY PLANNER
+      ------------------------------------------------------------------ */
+      function renderPlanner() {
+        const grid = document.getElementById("weekGrid");
+        grid.innerHTML = "";
+        WEEKLY_DAYS.forEach((d) => {
+          const done = appState.completedDays.includes(d.day);
+          const card = document.createElement("div");
+          card.className = `day-card ${done ? "done" : ""}`;
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:${done ? "var(--neon-lime)" : "var(--neon-cyan)"};">${d.day}</span>
+              <span style="font-size:13px;">${done ? "✅" : "○"}</span>
+            </div>
+            <div style="font-family:var(--font-display);font-size:20px;text-transform:uppercase;margin-bottom:4px;">${d.title}</div>
+            <p style="font-size:12px;color:var(--text-muted);">${d.desc}</p>
+            <div class="seg-bars">
+              <div class="seg on-lime"></div><div class="seg on-lime"></div><div class="seg on-lime"></div><div class="seg on-lime"></div><div class="seg on-lime"></div>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            if (appState.completedDays.includes(d.day)) {
+              appState.completedDays = appState.completedDays.filter((x) => x !== d.day);
+            } else {
+              appState.completedDays.push(d.day);
+            }
+            saveState();
+            renderPlanner();
+            refreshAllTelemetry();
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      /* ------------------------------------------------------------------
+         13. SECTION 05 & 06: DASHBOARD VAULT, ACHIEVEMENTS & COMMUNITY
+      ------------------------------------------------------------------ */
+      document.getElementById("clearVaultBtn").addEventListener("click", () => {
+        appState.savedClips = [];
+        saveState();
+        refreshAllTelemetry();
+        renderGeneratedClips(currentGeneratedClips);
+        showToast("Saved Clips Vault cleared.");
+      });
+
+      function renderSavedVault() {
+        const box = document.getElementById("savedVaultContainer");
+        if (!appState.savedClips.length) {
+          box.innerHTML = `<div style="text-align:center;padding:34px 12px;color:var(--text-muted);font-size:13px;">No saved clips yet. Generate clips in <strong>02 Build Your Clip</strong> and tap <strong>☆ Save Clip</strong>.</div>`;
+          return;
+        }
+        box.innerHTML = "";
+        appState.savedClips.forEach((clip) => {
+          const row = document.createElement("div");
+          row.className = "clip-result-card";
+          row.style.marginBottom = "10px";
+          const isYt = clip.type === "youtube";
+          row.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong style="font-size:13px;">${clip.title}</strong>
+              <span class="mono-chip lime">${clip.viralityScore}/100</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
+              ${isYt ? "▶ Official YouTube Embed" : "🎬 Cropped Video"} • ${formatDuration(clip.start)}–${formatDuration(clip.end)} • ${clip.aspectRatio}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${isYt
+                ? `<button type="button" class="mini-btn lime" data-vault-copy>🔗 Copy Link</button>`
+                : (clip.videoUrl ? `<button type="button" class="mini-btn lime" data-vault-dl>⬇ Download</button>` : "")}
+              <button type="button" class="mini-btn danger" data-vault-del>🗑 Remove</button>
+            </div>
+          `;
+          const copyBtn = row.querySelector("[data-vault-copy]");
+          if (copyBtn) copyBtn.addEventListener("click", () => {
+            const link = buildYouTubeWatchUrl(clip.videoId, clip.start);
+            copyTextSafe(link);
+            showToast(`Copied: ${link}`);
+          });
+          const dlBtn = row.querySelector("[data-vault-dl]");
+          if (dlBtn) dlBtn.addEventListener("click", () => downloadClipFile(clip));
+          row.querySelector("[data-vault-del]").addEventListener("click", () => {
+            const key = getClipKey(clip);
+            appState.savedClips = appState.savedClips.filter((c) => getClipKey(c) !== key);
+            saveState();
+            refreshAllTelemetry();
+            renderGeneratedClips(currentGeneratedClips);
+          });
+          box.appendChild(row);
+        });
+      }
+
+      function renderAchievements(avgScore, streak) {
+        const defs = [
+          { icon: "⚡", label: "First Cut", ok: appState.totalGenerated >= 1 },
+          { icon: "🎯", label: "Viral 90+", ok: avgScore >= 90 },
+          { icon: "★", label: "Vault Builder", ok: appState.savedClips.length >= 2 },
+          { icon: "🔥", label: "3-Day Streak", ok: streak >= 3 },
+          { icon: "🇮🇳", label: "Bilingual Pro", ok: appState.bilingualUsed },
+          { icon: "👑", label: "Studio Master", ok: appState.totalGenerated >= 6 }
+        ];
+        const unlockedCount = defs.filter((d) => d.ok).length;
+        document.getElementById("achCountBadge").textContent = `${unlockedCount} / ${defs.length}`;
+        const grid = document.getElementById("achievementsGrid");
+        grid.innerHTML = defs.map((d) => `
+          <div class="ach-tile ${d.ok ? "unlocked" : "locked"}">
+            <div style="font-size:20px;margin-bottom:4px;">${d.icon}</div>
+            <div>${d.label}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderCommunity() {
+        const grid = document.getElementById("challengesGrid");
+        grid.innerHTML = "";
+        CHALLENGES.forEach((ch) => {
+          const joined = appState.joinedChallenges.includes(ch.id);
+          const card = document.createElement("div");
+          card.className = "chal-card";
+          card.innerHTML = `
+            <div>
+              <span class="lib-badge">${ch.badge}</span>
+              <div class="lib-card-title">${ch.title}</div>
+              <p style="font-size:12.5px;color:var(--text-muted);line-height:1.45;">${ch.desc}</p>
+            </div>
+            <button type="button" class="chal-btn ${joined ? "joined" : ""}">${joined ? "✓ CHALLENGE ACTIVE" : "JOIN CHALLENGE"}</button>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            if (joined) {
+              appState.joinedChallenges = appState.joinedChallenges.filter((id) => id !== ch.id);
+            } else {
+              appState.joinedChallenges.push(ch.id);
+              showToast(`Joined ${ch.title}!`);
+            }
+            saveState();
+            renderCommunity();
+          });
+          grid.appendChild(card);
+        });
+
+        // Live Leaderboard
+        const userPoints = appState.totalGenerated * 120 + appState.completedDays.length * 150 + appState.savedClips.length * 50;
+        const rows = [
+          { name: "Aarav Edits", pts: 1420, isUser: false },
+          { name: "Neha Reels Lab", pts: 980, isUser: false },
+          { name: "Rohan Cuts", pts: 540, isUser: false },
+          { name: appState.creatorName || "You (Creator)", pts: userPoints, isUser: true }
+        ].sort((a, b) => b.pts - a.pts);
+
+        document.getElementById("leaderboardList").innerHTML = rows.map((r, i) => `
+          <div class="rank-row ${r.isUser ? "highlight" : ""}">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-family:var(--font-mono);font-weight:700;color:${i === 0 ? "var(--neon-lime)" : "var(--text-muted)"};">#${i + 1}</span>
+              <strong>${r.name}</strong>
+            </div>
+            <span style="font-family:var(--font-mono);color:var(--neon-cyan);font-weight:700;">${r.pts} XP</span>
+          </div>
+        `).join("");
+      }
+
+      /* ------------------------------------------------------------------
+         14. SYNC ALL LIVE STATS ACROSS ALL 6 SECTIONS
+      ------------------------------------------------------------------ */
+      function refreshAllTelemetry() {
+        const avgScore = appState.totalGenerated > 0 ? Math.round(appState.scoreSum / appState.totalGenerated) : 0;
+        const streak = appState.completedDays.length;
+
+        document.getElementById("navStreak").textContent = streak;
+        document.getElementById("homeClipsNum").textContent = appState.totalGenerated;
+        document.getElementById("homeAvgScoreNum").textContent = avgScore;
+        document.getElementById("homeStreakNum").textContent = streak;
+
+        document.getElementById("plannerStreakNum").textContent = streak;
+        document.getElementById("plannerProgressText").textContent = `${streak} of 7 weekly drops completed`;
+
+        document.getElementById("dashTotalClips").textContent = appState.totalGenerated;
+        document.getElementById("dashSavedClips").textContent = appState.savedClips.length;
+        document.getElementById("dashAvgScore").textContent = avgScore;
+        document.getElementById("dashStreak").textContent = streak;
+
+        renderSavedVault();
+        renderAchievements(avgScore, streak);
+        renderCommunity();
+        updateEngineIndicators();
+      }
+
+      /* ------------------------------------------------------------------
+         15. INITIALIZE STUDIO ON LOAD
+      ------------------------------------------------------------------ */
+      window.addEventListener("DOMContentLoaded", () => {
+        renderLibrary("all");
+        renderPlanner();
+        renderBackendKit();
+        updateSliderReadout();
+        refreshAllTelemetry();
+
+        setTimeout(() => {
+          document.getElementById("pulseSplash").classList.add("hidden");
+          const qp = new URLSearchParams(window.location.search);
+          if (!appState.isAuthenticated && qp.get("skipIntro") !== "1") {
+            playWelcomeGreeting(true);
+          } else if (appState.creatorName && appState.creatorName !== "You (Creator)") {
+            showToast(`Welcome back, ${appState.creatorName}! ⚡`);
+          }
+        }, 550);
+      });
+    })();
+  </script>
+</body>
+</html>
